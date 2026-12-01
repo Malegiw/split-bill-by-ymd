@@ -834,26 +834,83 @@ async function ask(blob){const s=STORE.sample,opts={images:[blob],modelTier:'def
   if(typeof s.json==='function'){try{v=await s.json(PROMPT,opts)}catch(e){if(e&&e.code)throw e}}
   if(!v||typeof v!=='object'){const r=await s(PROMPT,opts);v=parseJSON(r&&r.text)}
   return v}
-function openScan(){
-  const ok=!!(STORE.sample&&STORE.img);
-  modal(mhead('Scan foto struk',ok?'Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.':'Scan AI aktif saat app ini dibuka di Claude dalam keadaan login dan sudah diizinkan. Sambil menunggu, item tetap bisa diisi manual.')+
-  `<label class="drop ${ok?'':'off'}" id="drop" data-focus>${ic('upload')}<input type="file" id="scan-file" accept="image/*" ${ok?'':'disabled'} aria-label="Pilih foto struk"><b>Pilih foto struk</b><small>atau seret gambar ke sini · JPG, PNG, HEIC</small></label><div id="scan-out"></div>`);
+/* ── Scan readiness: in Claude the AI capability can take a few seconds to answer, so the sheet waits for it
+   instead of showing a dead drop zone. Outside Claude (GitHub Pages, a local file) the receipt is read on the
+   device with OCR (Tesseract.js) and parsed with the rules below. ── */
+let CAPS_SCAN=null,CAPS_SCAN_DONE=false;const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
+const AI_URL='https://claude.ai/artifact/D4HijvH7gXjy75kdVefNQf';
+async function openScan(){
+  if(IN_CLAUDE&&!CAPS_SCAN_DONE&&CAPS_SCAN){modal(mhead('Scan foto struk')+'<p class="mdesc"><span class="shim">Menyiapkan scan AI</span></p>');
+    await Promise.race([CAPS_SCAN,new Promise(r=>setTimeout(r,10000))]);if(!$('#modal').classList.contains('open'))return}
+  const ai=!!(STORE.sample&&STORE.img);
+  const desc=ai?'Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.'
+    :'Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.';
+  const note=ai?'':IN_CLAUDE?'<p class="mdesc" style="margin:12px 0 0">AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.</p>'
+    :`<p class="mdesc" style="margin:12px 0 0">Mau hasil lebih akurat? Buka <a href="${AI_URL}" target="_blank" rel="noopener" style="color:var(--accent)">versi Claude</a> untuk scan dengan AI.</p>`;
+  modal(mhead('Scan foto struk',desc)+`<label class="drop" id="drop" data-focus>${ic('upload')}<input type="file" id="scan-file" accept="image/*" aria-label="Pilih foto struk"><b>Pilih atau foto struk</b><small>atau seret gambar ke sini · JPG, PNG, HEIC</small></label>${note}<div id="scan-out"></div>`);
 }
 async function doScan(file){
   if(scanBusy||!file)return;if(!/^image\//.test(file.type)&&!/\.(heic|heif)$/i.test(file.name||'')){toast('File harus berupa gambar',{kind:'error'});return}
-  if(!STORE.sample){toast('Scan AI belum tersedia di tampilan ini',{kind:'error'});return}
   const out=$('#scan-out');if(!out)return;scanBusy=true;SCAN=null;const url=URL.createObjectURL(file);
-  out.innerHTML=`<div class="scanning"><div class="shot"><img alt="Foto struk" src="${url}"></div><div><div class="shim">Membaca struk</div><div style="color:var(--text-muted);font-size:13px;margin-top:4px">Biasanya 5 sampai 15 detik.</div></div></div>`;
-  try{const v=await ask(await shrink(file)),r=cleanScan(v);
+  const status=(t,sub)=>{const o=$('#scan-out');if(o)o.innerHTML=`<div class="scanning"><div class="shot"><img alt="Foto struk" src="${url}"></div><div><div class="shim">${esc(t)}</div><div style="color:var(--text-muted);font-size:13px;margin-top:4px">${esc(sub)}</div></div></div>`};
+  let ocrUsed=false;
+  try{let r=null;
+    if(STORE.sample&&STORE.img){status('Membaca struk dengan AI','Biasanya 5 sampai 15 detik.');
+      try{r=cleanScan(await ask(await shrink(file)))}catch(e){if(!(e&&e.code==='not_granted'))throw e}}
+    if(!r){ocrUsed=true;status('Membaca teks struk','Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.');
+      const text=await ocrRead(file,pc=>status('Membaca teks struk',Math.round(pc*100)+'%'));r=cleanScan(parseReceipt(text))}
     if(!r||!r.items.length)throw{message:'Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.'};
-    SCAN=r;play('landed');const o=$('#scan-out');if(o)o.innerHTML=scanPreview(r);
-  }catch(e){const m=e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':e&&e.code==='not_granted'?'Izin AI tidak diberikan, jadi struk belum bisa dibaca. Isi item manual saja.':(e&&e.message)||'Gagal membaca struk.';play('buzz');const o=$('#scan-out');if(o)o.innerHTML=`<p class="err">${esc(m)}</p>`}
+    SCAN=r;play('landed');const o=$('#scan-out');if(o)o.innerHTML=scanPreview(r,ocrUsed);
+  }catch(e){const m=e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':(e&&e.message)||'Gagal membaca struk.';play('buzz');const o=$('#scan-out');if(o)o.innerHTML=`<p class="err">${esc(m)}</p>`}
   finally{scanBusy=false;setTimeout(()=>URL.revokeObjectURL(url),60000)}
 }
-function scanPreview(r){
+/* OCR on the device: Tesseract.js, loaded only when a receipt is first scanned */
+let TESS=null;
+function loadTess(){return TESS||(TESS=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('Pembaca teks gagal dimuat.'));
+  sc.onerror=()=>{TESS=null;rej(new Error('Pembaca teks gagal dimuat. Cek koneksi internet lalu coba lagi.'))};document.head.appendChild(sc)}))}
+function ocrCanvas(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;
+    const x=c.getContext('2d');x.drawImage(img,0,0,w,h);try{const d=x.getImageData(0,0,w,h),q=d.data;for(let i=0;i<q.length;i+=4){let g=.299*q[i]+.587*q[i+1]+.114*q[i+2];g=clamp((g-128)*1.35+128,0,255);q[i]=q[i+1]=q[i+2]=g}x.putImageData(d,0,0)}catch(e){}
+    URL.revokeObjectURL(u);res(c)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.'))};img.src=u})}
+async function ocrRead(file,onProg){const T=await loadTess(),c=await ocrCanvas(file);let w;
+  try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.')}
+  try{const{data}=await w.recognize(c);return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
+/* Receipt text into items and charges. Amounts are grouped thousands (35.000, 35,000) or 3+ digits;
+   a line with two amounts is unit price then line total; a bare qty sits at the start or just before the amount. */
+function parseReceipt(text){
+  const AMT=/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{3,})(?:[.,]\d{2}(?!\d))?/gi;
+  const tc=x=>x.toLowerCase().replace(/(^|[\s(\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  const IGN=/tunai|cash|kembali|change|bayar|payment|debit|kredit|credit|kartu|card|qris|ovo|gopay|dana\b|shopee|linkaja|edc|meja|table|kasir|cashier|waiter|pelayan|nota|no\.?\s*(struk|bill|trx|transaksi|order)|telp|tel\b|phone|hp\b|npwp|jl\.|jalan|terima\s*kasih|thank|welcome|selamat|wifi|password|member|poin|point|jumlah\s*item|total\s*item|total\s*qty/i;
+  const lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/[|_~`"]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  let place='',date='',total=0,discount=0,service=0,tax=0,pending='';const items=[],fees=[];
+  for(const ln of lines){const low=ln.toLowerCase();
+    const dm=ln.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+    if(dm){if(!date){const dd=+dm[1],mm=+dm[2],yy=+dm[3]<100?2000+ +dm[3]:+dm[3];if(mm>=1&&mm<=12&&dd>=1&&dd<=31&&yy>=2000&&yy<=2100)date=`${yy}-${pad(mm)}-${pad(dd)}`}continue}
+    if(/\b\d{1,2}:\d{2}\b/.test(ln))continue;
+    const am=[...ln.matchAll(AMT)].map(m=>parseInt(m[1].replace(/[.,]/g,''),10)).filter(v=>v>=100&&v<1e9);
+    if(!am.length){if(!place&&/[a-z]{3,}/i.test(ln)&&!IGN.test(low)){place=tc(ln).slice(0,60);continue}if(/[a-z]{2,}/i.test(ln)&&!IGN.test(low))pending=ln;continue}
+    const last=am[am.length-1];
+    if(/sub\s*-?\s*tot/i.test(low)){pending='';continue}
+    if(/grand\s*total|\btotal\b/i.test(low)){total=last;pending='';continue}
+    if(/diskon|discount|\bdisc\b|promo|potongan|voucher|hemat/i.test(low)){discount+=last;pending='';continue}
+    if(/service|servis|\bsvc\b|\bs\.?\s?c\b|layanan/i.test(low)){service+=last;pending='';continue}
+    if(/pajak|\btax\b|pb\s?1|\bppn\b|pbjt|\bvat\b/i.test(low)){tax+=last;pending='';continue}
+    if(IGN.test(low)){pending='';continue}
+    const rest=ln.replace(AMT,' ').replace(/\s+/g,' ').trim();
+    if(/ongkir|ongkos|delivery|pengiriman|biaya|packag|kemasan|\badmin\b|pembulatan|rounding|\btip\b/i.test(low)){fees.push({name:tc(rest.replace(/[:=]/g,' ').trim()||'Biaya lain').slice(0,40),amount:last});pending='';continue}
+    let qty=0,price=last;const q=rest.match(/^(\d{1,3})\s*(?:x|×|pcs|@)?\s+/i)||rest.match(/\s(\d{1,3})\s*(?:x|×|pcs|@)?\s*$/i);if(q)qty=+q[1];
+    if(am.length>=2){const unit=am[am.length-2],k=last/unit;if(Math.abs(k-Math.round(k))<.01&&Math.round(k)>=1){qty=Math.round(k);price=unit}else{qty=qty||1;price=last/qty}}else{qty=qty||1;price=last/qty}
+    let name=rest.replace(/^(\d{1,3})\s*(?:x|×|pcs|@)?\s+/i,' ').replace(/\s(\d{1,3})\s*(?:x|×|pcs|@)?\s*$/i,' ').replace(/(^|\s)(x|×|@|rp\.?|=|:|-)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
+    if(!/[a-z]{2,}/i.test(name))name=pending||'Item';
+    if(price>=100)items.push({name:tc(name).slice(0,60),qty:clamp(qty,1,999),price:Math.round(price)});pending='';
+  }
+  return {place,date,items,discount,service,tax,fees,total};
+}
+function scanPreview(r,ocrUsed){
   const sub=r.items.reduce((a,i)=>a+i.qty*i.price,0),ct=sub-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
   const ex=[['Subtotal',sub],['Diskon',-r.discount],['Service',r.service],['Pajak',r.tax],...r.fees.map(f=>[f.name,f.amount])].filter(([,v])=>v);
-  return `<div class="spv"><p><b style="font-weight:500">${esc(r.place||'Struk')}</b><span style="color:var(--text-muted)">${r.date?' · '+esc(dateTxt(r.date)):''} · ${r.items.length} item terbaca</span></p>
+  return `<div class="spv"><p><b style="font-weight:500">${esc(r.place||'Struk')}</b><span style="color:var(--text-muted)">${r.date?' · '+esc(dateTxt(r.date)):''} · ${r.items.length} item terbaca${ocrUsed?' · dibaca di perangkat, cek lagi':''}</span></p>
   <div class="spl">${r.items.map(i=>`<div class="rl"><span>${i.qty} × ${esc(i.name||'Item')}</span><span>${fmt(i.qty*i.price)}</span></div>`).join('')}</div>
   <div class="spl">${ex.map(([n,v])=>`<div class="rl"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('')}<div class="rl t"><span>Total hitung</span><span>${fmt(ct)}</span></div>${r.total?`<div class="rl"><span>Total di struk</span><span>${fmt(r.total)}</span></div>`:''}</div>
   ${r.total&&Math.abs(r.total-ct)>=1?`<p class="err">Selisih ${rp(r.total-ct)} dengan struk. Cek lagi angkanya setelah dipakai.</p>`:r.total?'<p class="okm">Cocok dengan total di struk.</p>':''}
@@ -870,11 +927,11 @@ function applyScan(mode){const r=SCAN;if(!r)return;pushUndo();
 
 async function initCaps(){
   const c=window.claude;if(!c||typeof c.use!=='function')return;
-  try{const [u,d,s]=await Promise.all([c.use('user'),c.use('db'),c.use('sample')]);
-    STORE.sample=s||null;
-    if(s){if(typeof s.limits==='function'){try{const l=await s.limits();STORE.img=!!(l&&l.images)}catch(e){STORE.img=true}}else STORE.img=true}
-    if(u&&d&&typeof u.id==='function'){const id=await u.id();if(id){try{d.collection('data/users/'+id);STORE.uid=String(id);STORE.db=d}catch(e){}}}
-  }catch(e){}
+  CAPS_SCAN=(async()=>{try{const sm=await c.use('sample');STORE.sample=sm||null;
+    if(sm){if(typeof sm.limits==='function'){try{const l=await sm.limits();STORE.img=!!(l&&l.images)}catch(e){STORE.img=true}}else STORE.img=true}}catch(e){}finally{CAPS_SCAN_DONE=true}})();
+  const caps=(async()=>{try{const [u,d]=await Promise.all([c.use('user'),c.use('db')]);
+    if(u&&d&&typeof u.id==='function'){const id=await u.id();if(id){try{d.collection('data/users/'+id);STORE.uid=String(id);STORE.db=d}catch(e){}}}}catch(e){}})();
+  await Promise.all([CAPS_SCAN,caps]);
 }
 
 document.addEventListener('input',e=>{
