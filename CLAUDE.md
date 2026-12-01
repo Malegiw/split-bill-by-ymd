@@ -1,0 +1,18 @@
+# Split Bill by YMD: aturan kerja untuk Claude
+
+Pemilik repo (Yan, akun GitHub `Malegiw`) ingin setiap perubahan app langsung di-commit dan di-push tanpa diminta lagi.
+
+## Setiap kali app diubah
+
+1. Edit `index.html`. Seluruh app ada di satu file ini; jangan pecah ke file lain tanpa diminta.
+2. Jalankan `node scripts/check.mjs` dan uji di headless browser (desktop 1280px, HP 390px, mode gelap) sebelum commit.
+3. Commit ke `main` dengan pesan jelas dalam bahasa Indonesia, lalu `git push origin main`. GitHub Actions akan cek dan deploy ke GitHub Pages.
+4. Publish ulang artifact yang sama, slug `61a332f7-1e12-4feb-9d5e-9b984fc2b090` (https://claude.ai/artifact/D4HijvH7gXjy75kdVefNQf), dengan `index.html` yang sama. Kapabilitas artifact (`sample` dengan gambar, `db`, `user`) ikut terbawa; jangan dihapus.
+5. Laporkan singkat ke user: apa yang berubah, link commit, dan bahwa Pages serta artifact sudah diperbarui.
+
+## Yang harus dijaga
+
+- Hitungan: total semua orang ditambah bagian yang belum dibagi harus sama dengan total struk. Uji dengan data contoh (total Rp 355.345).
+- Catatan lisensi MIT Bencho di akhir script `index.html` dan di `THIRD_PARTY.md` tidak boleh hilang.
+- Desain mengikuti aturan Arc: permukaan netral, berat huruf 400 dan 500, tanpa huruf kapital semua, tanpa em dash, warna aksen hanya untuk aksi utama dan progress.
+- Scan struk dan riwayat di akun hanya jalan di artifact Claude; di Pages harus tetap berfungsi tanpa keduanya.
