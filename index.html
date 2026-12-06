@@ -6,7 +6,7 @@
 <title>Split Bill by YMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm everyday money tool: neutral surfaces, one considered detail (Arc design rules)
    IDEA the cashier's receipt that prints live, then tears into one ticket per friend (bencho receipt and ticket)
@@ -23,11 +23,12 @@
 --shadow-floating:0 16px 40px -12px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.06);
 --r-control:14px;--r-panel:20px;--r-surface:24px;
 --ease-spring:cubic-bezier(.34,1.32,.64,1);--ease-out:cubic-bezier(.16,1,.3,1);
---font-display:Geist,Inter,system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif;--font-mono:'Geist Mono',ui-monospace,monospace}
+--font-display:Geist,system-ui,-apple-system,'Segoe UI',sans-serif;--font-body:var(--font-display);--font-mono:var(--font-display);
+--control-track:light-dark(#d3d3ce,#3b3b41);--control-on:light-dark(#18181b,#f4f4f5);--control-thumb:light-dark(#ffffff,#a6a6ae);--control-thumb-on:light-dark(#ffffff,#17171a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--background);color:var(--foreground);font:400 15px/1.45 var(--font-body);letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{background:var(--background);color:var(--foreground);font:400 15px/1.45 var(--font-body);letter-spacing:-.01em;font-feature-settings:'tnum' 0;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
 :focus{outline:none}
@@ -74,6 +75,8 @@ h1{margin:0;font:500 clamp(34px,4.4vw,40px)/1.1 var(--font-display);letter-spaci
 .g3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1.4fr);gap:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .f{display:grid;gap:6px;font-size:13px;color:var(--text-secondary);align-content:start}
+.f .seg{justify-self:start}
+.btn.icon{width:44px;padding:0}
 .in,.f input,.f select{height:44px;width:100%;border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-control);padding:0 14px;font-size:14px;color:var(--foreground);transition:border-color .16s,background-color .16s}
 .in:hover,.f input:hover,.f select:hover{border-color:color-mix(in srgb,var(--foreground) 30%,var(--border-strong))}
 .in:focus,.f input:focus,.f select:focus{border-color:color-mix(in srgb,var(--foreground) 70%,transparent)}
@@ -118,6 +121,53 @@ input::placeholder{color:var(--text-muted)}
 @keyframes rollUp{from{transform:translateY(60%);opacity:0;filter:blur(2px)}}
 @keyframes rollDown{from{transform:translateY(-60%);opacity:0;filter:blur(2px)}}
 .need{color:var(--danger);font-size:13px}
+/* ── Assignees picker, ported from Bencho blocks/picker (MIT): a pill that fills with faces, and the list it fills from.
+   The faces fan apart under the pointer, after beUI avatar-group. ── */
+.pik{position:relative;margin-top:10px}
+.pik-pill{display:inline-flex;align-items:center;gap:12px;max-width:100%;height:40px;padding:0 10px 0 6px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:14px;color:var(--foreground);transition:border-color .16s,background-color .16s,scale .2s cubic-bezier(.3,.9,.4,1)}
+.pik-pill:hover{border-color:var(--border-strong)}
+.pik-pill:active{scale:.98}
+.pik-pill[aria-expanded=true]{border-color:color-mix(in srgb,var(--foreground) 45%,transparent)}
+.pik-pill.none{padding-left:14px;border-style:dashed;border-color:color-mix(in srgb,var(--danger) 55%,transparent);color:var(--danger)}
+.pik-rail{position:relative;flex:none;height:28px;width:calc(var(--n) * 28px - max(0, var(--n) - 1) * 10px);transition:width 240ms cubic-bezier(.22,1,.36,1)}
+.pik-face{position:absolute;top:0;left:0;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:500;letter-spacing:0;box-shadow:0 0 0 2px var(--surface);transform:translateX(calc(var(--i) * 18px));transition:transform 380ms cubic-bezier(.3,1.25,.5,1)}
+.pik-face.in{animation:faceIn .5s cubic-bezier(.3,1.4,.5,1) both}
+.pik-face.out{animation:faceOut .2s cubic-bezier(.4,0,1,1) forwards}
+@keyframes faceIn{from{opacity:0;scale:.2;rotate:-22deg;translate:0 -10px}}
+@keyframes faceOut{to{opacity:0;scale:.2;rotate:14deg;translate:0 -6px}}
+@media(hover:hover){.pik-pill:hover .pik-rail{width:calc(var(--n) * 28px - max(0, var(--n) - 1) * 2px)}.pik-pill:hover .pik-face{transform:translateX(calc(var(--i) * 26px))}}
+.pik-say{min-width:0;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pik-say b{color:var(--foreground);font-weight:500}
+.pik-pill.none .pik-say{color:inherit}
+.pik-chev{width:16px;height:16px;color:var(--text-muted);transition:rotate .22s cubic-bezier(.22,1,.36,1)}
+.pik-pill[aria-expanded=true] .pik-chev{rotate:180deg}
+.pik-card{position:absolute;top:48px;left:0;z-index:30;width:min(320px,100%);padding:8px;border-radius:var(--r-panel);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-floating);transform-origin:0 0;animation:cardIn .42s cubic-bezier(.3,1.25,.5,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(-10px) scale(.86,.72)}}
+.pik-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 6px 8px;font-size:13px;color:var(--text-secondary)}
+.pik-link{height:32px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--foreground);font-size:13px;font-weight:500}
+.pik-link:hover{background:var(--surface-muted)}
+.pik-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--foreground);text-align:left;transition:background-color .16s;animation:rowIn .32s cubic-bezier(.16,1,.3,1) both}
+button.pik-row:hover{background:var(--surface-muted)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-8px)}}
+.pik-row .av{width:32px;height:32px;font-size:12px}
+.pik-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.pik-name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pik-role{font-size:12px;color:var(--text-muted)}
+.pik-mark{flex:none;width:18px;height:18px;border-radius:5.4px;display:grid;place-items:center;color:var(--surface);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--foreground) 28%,transparent);transition:background-color .16s,box-shadow .16s}
+.pik-row[aria-checked=true] .pik-mark{background:var(--foreground);box-shadow:inset 0 0 0 1.5px var(--foreground)}
+.pik-mark svg{width:12px;height:12px;stroke-width:2.6;opacity:0;scale:.4;transition:opacity .16s,scale .32s cubic-bezier(.3,1.4,.5,1)}
+.pik-row[aria-checked=true] .pik-mark svg{opacity:1;scale:1}
+.pik-stp{display:inline-flex;align-items:center;gap:2px;flex:none}
+.pik-stp button{width:32px;height:32px;border-radius:10px;border:0;background:var(--surface-muted);color:var(--foreground);display:grid;place-items:center;transition:scale .2s cubic-bezier(.3,.9,.4,1),opacity .16s}
+.pik-stp button:active{scale:.9}
+.pik-stp button:disabled{opacity:.35;cursor:default}
+.pik-stp svg{width:14px;height:14px}
+.pik-stp .ct{min-width:2ch;font-size:14px;font-weight:500;color:var(--foreground)}
+.pik-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--border-subtle);margin-top:6px;padding:8px 8px 2px;font-size:13px;color:var(--text-secondary)}
+.sw{position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;background:var(--control-track);transition:background-color .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--control-thumb);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .3s cubic-bezier(.3,1.2,.5,1),background-color .2s}
+.sw[aria-checked=true]{background:var(--control-on)}
+.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--control-thumb-on)}
 .seg{position:relative;display:inline-flex;padding:3px;border-radius:12px;background:var(--surface-muted);border:1px solid var(--border-subtle);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .seg button{position:relative;z-index:1;height:32px;min-width:44px;padding:0 12px;border:0;background:transparent;border-radius:9px;font-size:13px;font-weight:500;color:var(--text-secondary);white-space:nowrap;transition:color .16s}
 .seg button:hover{color:var(--foreground)}
@@ -137,7 +187,7 @@ input::placeholder{color:var(--text-muted)}
 .side{position:sticky;top:16px}
 .rwrap{filter:drop-shadow(0 1px 0 var(--border)) drop-shadow(0 14px 24px rgba(0,0,0,.08))}
 .zz{--s:14px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/var(--s) 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/var(--s) 51% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/var(--s) 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/var(--s) 51% repeat-x}
-.paper{background:var(--paper);font:400 13px/1.6 var(--font-mono);letter-spacing:0;padding:28px 22px;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;animation:print .9s var(--ease-out) both}
+.paper{background:var(--paper);font:400 14px/1.6 var(--font-mono);letter-spacing:-.005em;font-variant-numeric:tabular-nums;padding:28px 22px;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;animation:print .9s var(--ease-out) both}
 @keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 .rh{text-align:center;padding-bottom:14px;border-bottom:1px dashed var(--border-strong);margin-bottom:10px}
 .rh b{display:block;font:500 17px/1.3 var(--font-display);letter-spacing:-.01em}
@@ -223,7 +273,12 @@ button.ckr{cursor:pointer}
 .band{padding-top:8px;padding-bottom:72px}
 .band h2{margin:0;font:500 28px/1.1 var(--font-display);letter-spacing:-.03em}
 .band>p{color:var(--text-secondary);margin:6px 0 20px}
-.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.bandh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.bandh p{color:var(--text-secondary);margin:6px 0 0}
+.navs{display:flex;gap:8px;flex:none}
+.tickets{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(264px,288px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:2px;padding:2px 2px 14px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.tickets .tk{scroll-snap-align:start}
+.tickets:focus-visible{outline-offset:4px;border-radius:var(--r-panel)}
 .tk{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-panel);padding:20px;display:flex;flex-direction:column}
 .tk header{display:flex;gap:10px;align-items:center}
 .tk header .av{width:36px;height:36px;font-size:13px}
@@ -240,7 +295,7 @@ button.ckr{cursor:pointer}
 .perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--background);border:1px solid var(--border)}
 .perf::before{left:-11px;clip-path:inset(0 0 0 50%)}
 .perf::after{right:-11px;clip-path:inset(0 50% 0 0)}
-.tl{font:400 13px/1.6 var(--font-mono);display:grid;gap:1px}
+.tl{font:400 14px/1.6 var(--font-mono);font-variant-numeric:tabular-nums;display:grid;gap:1px}
 .tl .m{color:var(--text-muted)}
 .tl .t{color:var(--foreground);font-weight:500;border-top:1px solid var(--border-subtle);margin-top:6px;padding-top:6px}
 .tk .btn{margin-top:auto;width:100%}
@@ -273,7 +328,7 @@ button.ckr{cursor:pointer}
 @keyframes shim{from{background-position:120% 0}to{background-position:-100% 0}}
 .spv{margin-top:16px}
 .spv p{margin:0 0 8px}
-.spl{font:400 13px/1.6 var(--font-mono);border-top:1px dashed var(--border-strong);padding-top:8px;margin-top:8px;display:grid;gap:1px}
+.spl{font:400 14px/1.6 var(--font-mono);font-variant-numeric:tabular-nums;border-top:1px dashed var(--border-strong);padding-top:8px;margin-top:8px;display:grid;gap:1px}
 .spl .t{font-weight:500}
 .err{color:var(--danger);font-size:14px;margin:12px 0 0}
 .okm{color:var(--success);font-size:14px;margin:12px 0 0}
@@ -314,7 +369,8 @@ body{padding-bottom:88px}
 .tst{right:auto;left:50%;translate:-50% 0;bottom:96px}}
 @media(max-width:600px){
 .top{padding-top:24px}
-.acts{width:100%;display:grid;grid-template-columns:1fr 1fr}
+.acts{width:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.acts .primary{grid-column:span 9}.acts .icon{grid-column:span 3;width:auto;order:1}.acts .btn:not(.primary):not(.icon){grid-column:span 4;order:2}
 .g3,.g2{grid-template-columns:minmax(0,1fr)}
 .card{padding:18px;border-radius:var(--r-panel)}
 .irow{grid-template-columns:auto minmax(0,1fr) auto 36px}
@@ -335,7 +391,7 @@ body{padding-bottom:88px}
 <body>
 <header class="wrap top">
   <div>
-    <div class="ttl"><h1>Split Bill</h1><span class="badge">by YMD</span><button class="iconbtn snd" data-act="sound" id="b-sound" aria-label="Suara interaksi"></button></div>
+    <div class="ttl"><h1>Split Bill</h1><span class="badge">by YMD</span></div>
     <p class="sub" id="h-sub"></p>
     <p class="note" id="h-note" hidden>Ini contoh data. Tekan Baru untuk mulai bill sendiri.</p>
   </div>
@@ -344,6 +400,7 @@ body{padding-bottom:88px}
     <button class="btn" data-act="hist" data-ic="history">Riwayat</button>
     <button class="btn" data-act="save" id="b-save"></button>
     <button class="btn" data-act="new" data-ic="plus">Baru</button>
+    <button class="btn icon" data-act="sound" id="b-sound" aria-label="Suara interaksi"></button>
   </div>
 </header>
 
@@ -364,7 +421,7 @@ body{padding-bottom:88px}
     </div>
 
     <div class="card">
-      <div class="ch"><div><h2>Pesanan</h2><p>Tap nama untuk menandai siapa yang makan. Atur porsi kalau jatahnya beda. Harga bisa ditulis 35rb atau 1,2jt.</p></div><span class="count" id="i-count"></span></div>
+      <div class="ch"><div><h2>Pesanan</h2><p>Tap pil di bawah tiap item untuk memilih siapa yang makan, atau atur porsi kalau jatahnya beda. Harga bisa ditulis 35rb atau 1,2jt.</p></div><span class="count" id="i-count"></span></div>
       <div id="items"></div>
       <div class="mrow" style="margin-top:12px">
         <button class="btn dashed" data-act="addItem" data-ic="plus">Tambah item</button>
@@ -402,7 +459,7 @@ body{padding-bottom:88px}
   <aside class="side" id="struk" aria-label="Struk dan hasil pembagian">
     <div class="rwrap"><div class="paper zz">
       <div class="rh"><b id="r-place"></b><span id="r-meta"></span></div>
-      <details id="r-det" open><summary><span>Pesanan</span><span id="r-count"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="r-lines"></div></details>
+      <details id="r-det"><summary><span>Pesanan</span><span id="r-count"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="r-lines"></div></details>
       <div class="rsum" id="r-sum"></div>
       <div class="tot"><span>Total</span><span class="odo-host" id="r-total"></span></div>
       <div class="rc" id="r-check"></div>
@@ -417,11 +474,11 @@ body{padding-bottom:88px}
 </main>
 
 <section class="wrap band" aria-label="Rincian per orang">
-  <h2>Rincian per orang</h2>
-  <p>Tiap tiket bisa disalin jadi pesan dan dikirim langsung ke orangnya.</p>
-  <div class="tickets" id="slips"></div>
+  <div class="bandh"><div><h2>Rincian per orang</h2><p>Tiap tiket bisa disalin jadi pesan dan dikirim langsung ke orangnya.</p></div>
+  <div class="navs"><button class="btn icon" data-act="tkPrev" aria-label="Tiket sebelumnya" data-ic="left"></button><button class="btn icon" data-act="tkNext" aria-label="Tiket berikutnya" data-ic="right"></button></div></div>
+  <div class="tickets" id="slips" tabindex="0" aria-label="Tiket per orang, geser ke samping"></div>
 </section>
-<p class="wrap pfoot">Split Bill by YMD · diskon, service dan pajak dibagi proporsional sesuai porsi</p>
+<p class="wrap pfoot">Split Bill by YMD · diskon, service dan pajak dibagi sesuai porsi makan</p>
 
 <div id="mbar"><div><small id="m-n"></small><span id="m-total" class="odo-small"></span></div><button class="btn sm dark" data-act="toR">Lihat struk</button></div>
 <div class="modal" id="modal" aria-hidden="true"><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
@@ -444,7 +501,7 @@ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
 upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
 alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
 checkc:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
-xcircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+xcircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',chev:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',
 vol:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
 mute:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>'};
 const ic=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -647,20 +704,45 @@ function renderPeople(){
   $('#p-count').textContent=S.people.length?S.people.length+' orang':'Belum ada';
   $('#p-new').placeholder=S.people.length?'Tambah nama':'Mis. Andi, Bela, Citra';
 }
+/* who ate: the Assignees pill (bencho picker). Faces are keyed by person and updated in place,
+   so a new one springs in and the rail grows instead of the whole row redrawing. */
+let PIK=null;
+function pikSay(it){const on=S.people.filter(p=>it.split[p.id]>0),n=on.length,odd=it.porsi&&on.some(p=>it.split[p.id]>1)?' · porsi beda':'';
+  if(!S.people.length)return 'Tambah peserta dulu';if(!n)return 'Pilih siapa yang makan';
+  if(n===S.people.length)return `<b>Semua</b> · ${n} orang${odd}`;
+  return (n<=2?on.map(p=>`<b>${esc(p.name||'Tanpa nama')}</b>`).join(', '):`<b>${esc(on[0].name||'Tanpa nama')}</b> dan ${n-1} lainnya`)+odd}
+function pillHTML(it){const on=S.people.filter(p=>it.split[p.id]>0);
+  return `<button type="button" class="pik-pill ${on.length?'':'none'}" data-act="pik" data-id="${it.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="Siapa yang makan ${esc(it.name||'item ini')}"><span class="pik-rail" style="--n:${on.length}">${on.map((p,i)=>`<span class="pik-face" data-p="${p.id}" style="--c:${p.color};--i:${i};z-index:${on.length-i}">${esc(ini(p.name))}</span>`).join('')}</span><span class="pik-say">${pikSay(it)}</span>${ic('chev','pik-chev')}</button>`}
+function syncPill(it){const pill=$(`.pik[data-pik="${it.id}"] .pik-pill`);if(!pill)return;const rail=$('.pik-rail',pill),on=S.people.filter(p=>it.split[p.id]>0),keep=new Set(on.map(p=>p.id));
+  $$('.pik-face',rail).forEach(f=>{if(!keep.has(f.dataset.p)&&!f.classList.contains('out')){f.classList.remove('in');f.classList.add('out');setTimeout(()=>f.remove(),220)}});
+  on.forEach((p,i)=>{let f=$(`.pik-face[data-p="${p.id}"]:not(.out)`,rail);if(!f){f=document.createElement('span');f.className='pik-face in';f.dataset.p=p.id;f.style.setProperty('--c',p.color);f.textContent=ini(p.name);rail.appendChild(f)}
+    f.style.setProperty('--i',i);f.style.zIndex=String(on.length-i)});
+  rail.style.setProperty('--n',on.length);pill.classList.toggle('none',!on.length);$('.pik-say',pill).innerHTML=pikSay(it)}
+function rowHTML(it,p,i){const w=it.split[p.id]||0,role=w?(it.porsi?`${w} porsi`:'Ikut makan'):'Tidak ikut';
+  if(it.porsi)return `<div class="pik-row" role="group" aria-label="${esc(p.name)}" data-p="${p.id}" aria-checked="${!!w}" style="animation-delay:${i*25}ms"><i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="pik-who"><span class="pik-name">${esc(p.name||'Tanpa nama')}</span><span class="pik-role">${role}</span></span><span class="pik-stp"><button type="button" data-act="pikStep" data-id="${it.id}" data-p="${p.id}" data-d="-1" aria-label="Kurangi porsi ${esc(p.name)}" ${w?'':'disabled'}>${ic('minus')}</button><span class="ct" aria-live="polite">${w}</span><button type="button" data-act="pikStep" data-id="${it.id}" data-p="${p.id}" data-d="1" aria-label="Tambah porsi ${esc(p.name)}">${ic('plus')}</button></span></div>`;
+  return `<button type="button" class="pik-row" role="checkbox" aria-checked="${!!w}" data-act="pikRow" data-id="${it.id}" data-p="${p.id}" style="animation-delay:${i*25}ms"><i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="pik-who"><span class="pik-name">${esc(p.name||'Tanpa nama')}</span><span class="pik-role">${role}</span></span><span class="pik-mark">${ic('check')}</span></button>`}
+function cardHTML(it){const all=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);
+  return `<div class="pik-card" role="dialog" aria-label="Siapa yang makan ${esc(it.name||'item ini')}"><div class="pik-head"><span>Siapa yang makan</span><button type="button" class="pik-link" data-act="pikAll" data-id="${it.id}">${all?'Kosongkan':'Pilih semua'}</button></div><div class="pik-list">${S.people.map((p,i)=>rowHTML(it,p,i)).join('')}</div><div class="pik-foot"><span id="sw-${it.id}">Atur porsi berbeda</span><button type="button" class="sw" role="switch" aria-checked="${it.porsi}" aria-labelledby="sw-${it.id}" data-act="pikPorsi" data-id="${it.id}"></button></div></div>`}
+function syncCard(it,dir,pid){const card=$(`.pik[data-pik="${it.id}"] .pik-card`);if(!card)return;
+  S.people.forEach(p=>{const r=$(`.pik-row[data-p="${p.id}"]`,card);if(!r)return;const w=it.split[p.id]||0;r.setAttribute('aria-checked',String(!!w));$('.pik-role',r).textContent=w?(it.porsi?`${w} porsi`:'Ikut makan'):'Tidak ikut';
+    const ct=$('.ct',r);if(ct){ct.textContent=w;const m=$('[data-d="-1"]',r);m.disabled=!w;if(dir&&p.id===pid){ct.classList.remove('up','down');void ct.offsetWidth;ct.classList.add(dir)}}});
+  const all=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);$('.pik-link',card).textContent=all?'Kosongkan':'Pilih semua'}
+function openPik(id){closePik();const it=S.items.find(x=>x.id===id),box=$(`.pik[data-pik="${id}"]`);if(!it||!box||!S.people.length)return;
+  box.insertAdjacentHTML('beforeend',cardHTML(it));$('.pik-pill',box).setAttribute('aria-expanded','true');PIK=id;play('wisp',{volume:.6});
+  const first=$('.pik-row button,button.pik-row',box);first&&first.focus({preventScroll:true});
+  const c=$('.pik-card',box).getBoundingClientRect();if(c.bottom>innerHeight-8)window.scrollBy({top:c.bottom-innerHeight+16,behavior:STILL?'auto':'smooth'})}
+function closePik(focus){if(!PIK)return;const box=$(`.pik[data-pik="${PIK}"]`);PIK=null;if(!box)return;const c=$('.pik-card',box);c&&c.remove();const pill=$('.pik-pill',box);pill.setAttribute('aria-expanded','false');if(focus)pill.focus()}
 function itemHTML(it){
-  const W=Object.values(it.split).reduce((a,b)=>a+b,0),allOn=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);
-  const chips=S.people.map(p=>{const w=it.split[p.id]||0;
-    if(it.porsi&&w)return `<span class="stp" style="--c:${p.color}" data-i="${it.id}" data-p="${p.id}"><button data-act="step" data-id="${it.id}" data-p="${p.id}" data-d="-1" aria-label="${w===1?'Hapus':'Kurangi'} porsi ${esc(p.name)}">${ic(w===1?'trash':'minus')}</button><i class="av">${esc(ini(p.name))}</i><span class="nm">${esc(p.name||'Tanpa nama')}</span><span class="ct" aria-live="polite">×${w}</span><button data-act="step" data-id="${it.id}" data-p="${p.id}" data-d="1" aria-label="Tambah porsi ${esc(p.name)}">${ic('plus')}</button></span>`;
-    return `<button class="chip ${w?'on':''}" style="--c:${p.color}" data-act="${it.porsi?'step':'chip'}" data-d="1" data-id="${it.id}" data-p="${p.id}" aria-pressed="${!!w}"><i class="av">${esc(ini(p.name))}</i>${esc(p.name||'Tanpa nama')}</button>`}).join('');
   return `<div class="item" data-row="${it.id}"><div class="irow">
     <input class="in iname" data-f="name" data-id="${it.id}" value="${esc(it.name)}" placeholder="Nama menu" aria-label="Nama menu">
     <div class="rct" data-q="${it.id}"><button type="button" class="rct-btn" data-qd="-1" aria-label="Kurangi jumlah ${esc(it.name)}">${ic('minus')}</button><div class="rct-num" role="spinbutton" tabindex="0" aria-label="Jumlah ${esc(it.name)}. Seret naik atau turun untuk mengubah." aria-valuemin="1" aria-valuemax="999" aria-valuenow="${it.qty}"></div><button type="button" class="rct-btn" data-qd="1" aria-label="Tambah jumlah ${esc(it.name)}">${ic('plus')}</button></div>
     <label class="u"><span>Rp</span><input class="in" data-f="price" data-id="${it.id}" data-money inputmode="numeric" value="${it.price?fmt(it.price):''}" placeholder="0" aria-label="Harga satuan"></label>
     <output class="itot" data-tot="${it.id}">${fmt(it.qty*it.price)}</output>
     <button class="iconbtn" data-act="delItem" data-id="${it.id}" aria-label="Hapus item">${ic('trash')}</button></div>
-    <div class="chips">${chips}${S.people.length?`<button class="chip plain" data-act="all" data-id="${it.id}">${allOn?'Kosongkan':'Semua'}</button><button class="chip plain" data-act="porsi" data-id="${it.id}" aria-pressed="${it.porsi}">Atur porsi</button>`:''}${W?'':'<span class="need">Pilih siapa yang makan</span>'}</div></div>`;
+    <div class="pik" data-pik="${it.id}">${pillHTML(it)}</div></div>`;
 }
 function renderItems(){
+  PIK=null;
   $('#items').innerHTML=S.items.map(itemHTML).join('')||'<p class="empty">Belum ada pesanan. Tambah manual atau isi dari foto struk.</p>';
   $('#i-count').textContent=S.items.length?S.items.length+' item':'';
   if(JUST){const el=$(`.stp[data-i="${JUST.id}"][data-p="${JUST.p}"] .ct`);if(el)el.classList.add(JUST.dir);JUST=null}
@@ -962,6 +1044,8 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 document.addEventListener('keydown',e=>{
   const t=e.target;
   if(e.key==='Escape'&&$('#modal').classList.contains('open')){closeModal();return}
+  if(e.key==='Escape'&&PIK){closePik(true);return}
+  if(t.id==='slips'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();$(`[data-act="${e.key==='ArrowRight'?'tkNext':'tkPrev'}"]`).click();return}
   if(t.id==='p-new'){if(e.key==='Enter'||e.key===','){if(t.value.trim()){e.preventDefault();addPeople()}return}
     if(e.key==='Backspace'&&!t.value&&S.people.length){e.preventDefault();delPerson(S.people[S.people.length-1].id);return}}
   if(e.key==='Enter'&&t.dataset&&t.dataset.f){e.preventDefault();const nx={name:'price'}[t.dataset.f];if(nx){const el=$(`[data-f="${nx}"][data-id="${t.dataset.id}"]`);if(el){el.focus();el.select()}}else addItem();return}
@@ -971,12 +1055,20 @@ document.addEventListener('keydown',e=>{
 $('#tags').addEventListener('click',e=>{if(e.target.id==='tags')$('#p-new').focus()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('click',e=>{
+  if(PIK&&!(e.target.closest&&e.target.closest(`.pik[data-pik="${PIK}"]`)))closePik();
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id,pid=b.dataset.p,it=id?S.items.find(x=>x.id===id):null;
   switch(a){
     case 'addPerson':addPeople();break;
     case 'delPerson':delPerson(id);break;
     case 'addItem':addItem();break;
+    case 'pik':if(PIK===id)closePik();else openPik(id);break;
+    case 'pikRow':if(it){const on=!it.split[pid];if(on)it.split[pid]=1;else delete it.split[pid];play(on?'glint':'hush',{volume:on?.8:1});syncPill(it);syncCard(it);changed()}break;
+    case 'pikStep':if(it){const d=+b.dataset.d,w=Math.max(0,(it.split[pid]||0)+d);if(w)it.split[pid]=w;else delete it.split[pid];play(w?'tick':'hush',{pitch:d>0?1.12:.9,volume:.6});syncPill(it);syncCard(it,d>0?'up':'down',pid);changed()}break;
+    case 'pikAll':if(it){const on=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);it.split=on?{}:Object.fromEntries(S.people.map(p=>[p.id,it.porsi?Math.max(1,it.split[p.id]||1):1]));play(on?'hush':'glint');syncPill(it);syncCard(it);changed()}break;
+    case 'pikPorsi':if(it){it.porsi=!it.porsi;if(!it.porsi)Object.keys(it.split).forEach(k=>{if(it.split[k]>0)it.split[k]=1});play('latch',{volume:.45});b.setAttribute('aria-checked',String(it.porsi));
+      const list=$(`.pik[data-pik="${it.id}"] .pik-list`);if(list)list.innerHTML=S.people.map((p,i)=>rowHTML(it,p,i)).join('');syncPill(it);changed()}break;
+    case 'tkPrev':case 'tkNext':{const t=$('#slips'),w=($('.tk',t)||{}).offsetWidth||280;t.scrollBy({left:(a==='tkNext'?1:-1)*(w+16),behavior:STILL?'auto':'smooth'});break}
     case 'delItem':pushUndo();S.items=S.items.filter(x=>x.id!==id);renderItems();changed();play('crinkle');toast('Item dihapus',true);break;
     case 'chip':if(it){const on=!it.split[pid];if(on)it.split[pid]=1;else delete it.split[pid];play(on?'glint':'hush',{volume:on?.8:1});renderItems();changed()}break;
     case 'step':if(it){const d=+b.dataset.d,w=Math.max(0,(it.split[pid]||0)+d);if(w)it.split[pid]=w;else delete it.split[pid];play(w?'tick':'hush',{pitch:d>0?1.12:.9,volume:.6});JUST={id:it.id,p:pid,dir:d>0?'up':'down'};renderItems();changed();const f=$(`.stp[data-i="${it.id}"][data-p="${pid}"] button[data-d="${d}"]`);f&&f.focus()}break;
@@ -1047,7 +1139,6 @@ function boot(data){
   ODO.total=new Odo($('#r-total'),{prefix:'Rp ',places:10});ODO.m=new Odo($('#m-total'),{prefix:'Rp ',places:10});
   S=norm(data&&data.S)||norm(LS.get(DK,null))||sample();
   renderAll();
-  if(matchMedia('(max-width:900px)').matches)$('#r-det').open=false;
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeSegs);
   let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(placeSegs,80)});
   initCaps();
@@ -1056,7 +1147,7 @@ try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.
 const H=window.claude&&window.claude.hot;
 if(H&&H.ready)H.ready(boot);else boot((H&&H.data)||{});
 }
-/* Bencho (https://bencho.dev) — portions of this script and stylesheet are adapted from it.
+/* Bencho (https://bencho.dev): portions of this script and stylesheet are adapted from it.
 MIT License
 
 Copyright (c) 2026 Lorenzo Cabra

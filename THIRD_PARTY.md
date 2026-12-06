@@ -9,6 +9,7 @@ Parts of `index.html` are adapted from the free blocks and sounds of Bencho (htt
 - `blocks/checklist`: the fill, tick and strike used for who has paid
 - `blocks/slide-confirm`: the slide to mark everyone as paid
 - `blocks/toast-stack`: the stacked notifications
+- `blocks/picker`: the Assignees pill and list used to choose who ate each item
 
 The Bencho name, its mark and the photographs on bencho.dev are not covered by its licence and are not used here.
 

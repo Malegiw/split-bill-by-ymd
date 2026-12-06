@@ -5,7 +5,7 @@ App bagi tagihan dalam satu halaman. Isi siapa saja yang ikut, tandai siapa maka
 ## Fitur
 
 - **Peserta**: ketik nama lalu Enter, atau beberapa sekaligus dipisah koma.
-- **Pesanan**: tap nama untuk menandai siapa yang makan. Atur porsi kalau jatahnya beda (misalnya 2 kerupuk untuk Budi, 1 untuk Yan). Jumlah item memakai rolling counter: tap, tahan, atau seret angkanya.
+- **Pesanan**: tap pil wajah di bawah tiap item untuk memilih siapa yang makan, dan nyalakan Atur porsi kalau jatahnya beda (misalnya 2 kerupuk untuk Budi, 1 untuk Yan). Jumlah item memakai rolling counter: tap, tahan, atau seret angkanya.
 - **Diskon, service, pajak**: dalam % atau Rp, diskon bisa diberi batas maksimal, pajak bisa dihitung setelah service. Semua dibagi proporsional sesuai porsi makan.
 - **Biaya lain**: ongkir, parkir, biaya aplikasi, tip. Dibagi rata atau sesuai porsi.
 - **Pembayaran**: pilih siapa yang talangin, rekening tujuan, pembulatan ke atas per orang (100, 500, 1.000), dan cek selisih dengan total di struk.
@@ -13,7 +13,7 @@ App bagi tagihan dalam satu halaman. Isi siapa saja yang ikut, tandai siapa maka
 - **Tiket per orang**: rincian bagian tiap orang yang bisa disalin jadi pesan WhatsApp.
 - **Scan foto struk**: AI membaca menu, qty, harga, diskon, service, pajak dan total. Aktif saat app dibuka sebagai artifact di Claude.
 - **Riwayat**: simpan dan buka lagi bill lama (di akun Claude saat dibuka di Claude, atau di browser).
-- Suara interaksi yang bisa dimatikan, mode gelap, dan tampilan HP.
+- Satu jenis huruf (Geist) di seluruh app, suara interaksi yang bisa dimatikan, mode gelap, dan tampilan HP.
 
 ## Cara pakai
 
@@ -47,4 +47,4 @@ node scripts/check.mjs
 
 ## Kredit
 
-Komponen interaksi (suara, rolling counter, checklist, slide to confirm, toast stack) diadaptasi dari blok gratis Bencho oleh Lorenzo Cabra, lisensi MIT. Rinciannya di [THIRD_PARTY.md](THIRD_PARTY.md).
+Komponen interaksi (suara, rolling counter, checklist, slide to confirm, toast stack, picker) diadaptasi dari blok gratis Bencho oleh Lorenzo Cabra, lisensi MIT. Rinciannya di [THIRD_PARTY.md](THIRD_PARTY.md).
