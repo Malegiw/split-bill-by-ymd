@@ -77,6 +77,9 @@ h1{margin:0;font:500 clamp(34px,4.4vw,40px)/1.1 var(--font-display);letter-spaci
 .f{display:grid;gap:6px;font-size:13px;color:var(--text-secondary);align-content:start}
 .f .seg{justify-self:start}
 .btn.icon{width:44px;padding:0}
+.btn.snd[aria-pressed=false]{color:var(--text-muted)}
+.acts .seg{height:44px;align-items:center}
+.acts .seg button{height:36px;min-width:40px}
 .in,.f input,.f select{height:44px;width:100%;border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-control);padding:0 14px;font-size:14px;color:var(--foreground);transition:border-color .16s,background-color .16s}
 .in:hover,.f input:hover,.f select:hover{border-color:color-mix(in srgb,var(--foreground) 30%,var(--border-strong))}
 .in:focus,.f input:focus,.f select:focus{border-color:color-mix(in srgb,var(--foreground) 70%,transparent)}
@@ -370,7 +373,7 @@ body{padding-bottom:88px}
 @media(max-width:600px){
 .top{padding-top:24px}
 .acts{width:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
-.acts .primary{grid-column:span 9}.acts .icon{grid-column:span 3;width:auto;order:1}.acts .btn:not(.primary):not(.icon){grid-column:span 4;order:2}
+.acts .primary{grid-column:span 5}.acts .snd{grid-column:span 4;order:1;padding:0 10px}.acts .lang{grid-column:span 3;order:1;display:flex}.acts .lang button{flex:1;min-width:0;padding:0 4px}.acts .btn:not(.primary):not(.snd){grid-column:span 4;order:2}
 .g3,.g2{grid-template-columns:minmax(0,1fr)}
 .card{padding:18px;border-radius:var(--r-panel)}
 .irow{grid-template-columns:auto minmax(0,1fr) auto 36px}
@@ -393,96 +396,97 @@ body{padding-bottom:88px}
   <div>
     <div class="ttl"><h1>Split Bill</h1><span class="badge">by YMD</span></div>
     <p class="sub" id="h-sub"></p>
-    <p class="note" id="h-note" hidden>Ini contoh data. Tekan Baru untuk mulai bill sendiri.</p>
+    <p class="note" id="h-note" hidden data-i18n>Ini contoh data. Tekan Baru untuk mulai bill sendiri.</p>
   </div>
   <div class="acts">
-    <button class="btn primary" data-act="scan" data-ic="scan">Scan struk</button>
-    <button class="btn" data-act="hist" data-ic="history">Riwayat</button>
+    <button class="btn primary" data-act="scan" data-ic="scan"><span data-i18n>Scan struk</span></button>
+    <button class="btn" data-act="hist" data-ic="history"><span data-i18n>Riwayat</span></button>
     <button class="btn" data-act="save" id="b-save"></button>
-    <button class="btn" data-act="new" data-ic="plus">Baru</button>
-    <button class="btn icon" data-act="sound" id="b-sound" aria-label="Suara interaksi"></button>
+    <button class="btn" data-act="new" data-ic="plus"><span data-i18n>Baru</span></button>
+    <button class="btn snd" data-act="sound" id="b-sound"></button>
+    <div class="seg lang" role="group" data-i18n-aria="Bahasa"><span class="seg-pill" aria-hidden="true"></span><button data-act="lang" data-v="id" lang="id">ID</button><button data-act="lang" data-v="en" lang="en">EN</button></div>
   </div>
 </header>
 
 <main class="wrap main">
-  <section class="ed" aria-label="Isi bill">
+  <section class="ed" data-i18n-aria="Isi bill">
     <div class="card">
-      <div class="ch"><div><h2>Acara</h2><p>Muncul di struk dan pesan WhatsApp.</p></div></div>
+      <div class="ch"><div><h2 data-i18n>Acara</h2><p data-i18n>Muncul di struk dan pesan WhatsApp.</p></div></div>
       <div class="g3">
-        <label class="f">Nama acara<input id="f-title" placeholder="Makan malam tim"></label>
-        <label class="f">Tempat<input id="f-place" placeholder="Nama resto atau toko"></label>
-        <label class="f">Tanggal<input id="f-date" type="date"></label>
+        <label class="f"><span data-i18n>Nama acara</span><input id="f-title" data-i18n-ph="Makan malam tim"></label>
+        <label class="f"><span data-i18n>Tempat</span><input id="f-place" data-i18n-ph="Nama resto atau toko"></label>
+        <label class="f"><span data-i18n>Tanggal</span><input id="f-date" type="date"></label>
       </div>
     </div>
 
     <div class="card">
-      <div class="ch"><div><h2>Siapa saja ikut</h2><p>Ketik nama lalu Enter. Beberapa nama sekaligus bisa dipisah koma.</p></div><span class="count" id="p-count"></span></div>
-      <div class="tagrow"><div class="tags" id="tags"><span id="people" style="display:contents"></span><input id="p-new" placeholder="Tambah nama" aria-label="Nama peserta baru" autocomplete="off"></div><button class="btn dark" data-act="addPerson">Tambah</button></div>
+      <div class="ch"><div><h2 data-i18n>Siapa saja ikut</h2><p data-i18n>Ketik nama lalu Enter. Beberapa nama sekaligus bisa dipisah koma.</p></div><span class="count" id="p-count"></span></div>
+      <div class="tagrow"><div class="tags" id="tags"><span id="people" style="display:contents"></span><input id="p-new" data-i18n-aria="Nama peserta baru" autocomplete="off"></div><button class="btn dark" data-act="addPerson"><span data-i18n>Tambah</span></button></div>
     </div>
 
     <div class="card">
-      <div class="ch"><div><h2>Pesanan</h2><p>Tap pil di bawah tiap item untuk memilih siapa yang makan, atau atur porsi kalau jatahnya beda. Harga bisa ditulis 35rb atau 1,2jt.</p></div><span class="count" id="i-count"></span></div>
+      <div class="ch"><div><h2 data-i18n>Pesanan</h2><p data-i18n>Tap pil di bawah tiap item untuk memilih siapa yang makan, atau atur porsi kalau jatahnya beda. Harga bisa ditulis 35rb atau 1,2jt.</p></div><span class="count" id="i-count"></span></div>
       <div id="items"></div>
       <div class="mrow" style="margin-top:12px">
-        <button class="btn dashed" data-act="addItem" data-ic="plus">Tambah item</button>
-        <button class="btn ghost" data-act="scan" data-ic="scan">Isi dari foto struk</button>
+        <button class="btn dashed" data-act="addItem" data-ic="plus"><span data-i18n>Tambah item</span></button>
+        <button class="btn ghost" data-act="scan" data-ic="scan"><span data-i18n>Isi dari foto struk</span></button>
       </div>
     </div>
 
     <div class="card">
-      <div class="ch"><div><h2>Diskon, service dan pajak</h2><p>Dibagi sesuai porsi makan, jadi yang pesan lebih mahal menanggung lebih banyak.</p></div></div>
+      <div class="ch"><div><h2 data-i18n>Diskon, service dan pajak</h2><p data-i18n>Dibagi sesuai porsi makan, jadi yang pesan lebih mahal menanggung lebih banyak.</p></div></div>
       <div class="chg">
-        <div class="crow"><span class="cl">Diskon</span><div class="seg" role="group" aria-label="Satuan diskon" data-seg="disc"><span class="seg-pill" aria-hidden="true"></span><button data-act="mode" data-k="disc" data-v="pct">%</button><button data-act="mode" data-k="disc" data-v="rp">Rp</button></div><label class="u"><span id="d-val-u">%</span><input class="in" id="d-val" aria-label="Nilai diskon"></label><label class="u" id="cap-wrap"><span>Maks</span><input class="in" id="d-cap" data-money inputmode="numeric" placeholder="Tanpa batas" aria-label="Batas maksimal diskon" style="padding-left:52px"></label></div>
-        <div class="crow"><span class="cl">Service</span><div class="seg" role="group" aria-label="Satuan service" data-seg="svc"><span class="seg-pill" aria-hidden="true"></span><button data-act="mode" data-k="svc" data-v="pct">%</button><button data-act="mode" data-k="svc" data-v="rp">Rp</button></div><label class="u"><span id="s-val-u">%</span><input class="in" id="s-val" aria-label="Nilai service"></label><div class="pre"><button data-act="svcPre" data-v="0">0%</button><button data-act="svcPre" data-v="5">5%</button><button data-act="svcPre" data-v="10">10%</button></div></div>
-        <div class="crow"><span class="cl">Pajak</span><div class="seg" role="group" aria-label="Satuan pajak" data-seg="tax"><span class="seg-pill" aria-hidden="true"></span><button data-act="mode" data-k="tax" data-v="pct">%</button><button data-act="mode" data-k="tax" data-v="rp">Rp</button></div><label class="u"><span id="t-val-u">%</span><input class="in" id="t-val" aria-label="Nilai pajak"></label><div class="pre"><button data-act="taxPre" data-v="0">0%</button><button data-act="taxPre" data-v="10">PB1 10%</button><button data-act="taxPre" data-v="11">PPN 11%</button></div></div>
-        <label class="chk"><input type="checkbox" id="t-after">Pajak dihitung setelah service, seperti di kebanyakan restoran</label>
+        <div class="crow"><span class="cl" data-i18n>Diskon</span><div class="seg" role="group" data-i18n-aria="Satuan diskon" data-seg="disc"><span class="seg-pill" aria-hidden="true"></span><button data-act="mode" data-k="disc" data-v="pct">%</button><button data-act="mode" data-k="disc" data-v="rp">Rp</button></div><label class="u"><span id="d-val-u">%</span><input class="in" id="d-val" data-i18n-aria="Nilai diskon"></label><label class="u" id="cap-wrap"><span data-i18n>Maks</span><input class="in" id="d-cap" data-money inputmode="numeric" data-i18n-ph="Tanpa batas" data-i18n-aria="Batas maksimal diskon" style="padding-left:52px"></label></div>
+        <div class="crow"><span class="cl" data-i18n>Service</span><div class="seg" role="group" data-i18n-aria="Satuan service" data-seg="svc"><span class="seg-pill" aria-hidden="true"></span><button data-act="mode" data-k="svc" data-v="pct">%</button><button data-act="mode" data-k="svc" data-v="rp">Rp</button></div><label class="u"><span id="s-val-u">%</span><input class="in" id="s-val" data-i18n-aria="Nilai service"></label><div class="pre"><button data-act="svcPre" data-v="0">0%</button><button data-act="svcPre" data-v="5">5%</button><button data-act="svcPre" data-v="10">10%</button></div></div>
+        <div class="crow"><span class="cl" data-i18n>Pajak</span><div class="seg" role="group" data-i18n-aria="Satuan pajak" data-seg="tax"><span class="seg-pill" aria-hidden="true"></span><button data-act="mode" data-k="tax" data-v="pct">%</button><button data-act="mode" data-k="tax" data-v="rp">Rp</button></div><label class="u"><span id="t-val-u">%</span><input class="in" id="t-val" data-i18n-aria="Nilai pajak"></label><div class="pre"><button data-act="taxPre" data-v="0">0%</button><button data-act="taxPre" data-v="10">PB1 10%</button><button data-act="taxPre" data-v="11" data-i18n>PPN 11%</button></div></div>
+        <label class="chk"><input type="checkbox" id="t-after"><span data-i18n>Pajak dihitung setelah service, seperti di kebanyakan restoran</span></label>
       </div>
     </div>
 
     <div class="card">
-      <div class="ch"><div><h2>Biaya lain</h2><p>Rata untuk ongkir atau parkir. Porsi untuk biaya yang ikut besar pesanan.</p></div></div>
+      <div class="ch"><div><h2 data-i18n>Biaya lain</h2><p data-i18n>Rata untuk ongkir atau parkir. Porsi untuk biaya yang ikut besar pesanan.</p></div></div>
       <div id="fees"></div>
-      <div class="pre"><button data-act="addFee" data-v="Ongkir">+ Ongkir</button><button data-act="addFee" data-v="Biaya aplikasi">+ Biaya aplikasi</button><button data-act="addFee" data-v="Parkir">+ Parkir</button><button data-act="addFee" data-v="Tip">+ Tip</button><button data-act="addFee" data-v="">+ Lainnya</button></div>
+      <div class="pre"><button data-act="addFee" data-v="Ongkir">+ <span data-i18n>Ongkir</span></button><button data-act="addFee" data-v="Biaya aplikasi">+ <span data-i18n>Biaya aplikasi</span></button><button data-act="addFee" data-v="Parkir">+ <span data-i18n>Parkir</span></button><button data-act="addFee" data-v="Tip">+ <span data-i18n>Tip</span></button><button data-act="addFee" data-v="">+ <span data-i18n>Lainnya</span></button></div>
     </div>
 
     <div class="card">
-      <div class="ch"><div><h2>Pembayaran</h2><p>Siapa yang talangin dulu, dan ke mana yang lain transfer.</p></div></div>
+      <div class="ch"><div><h2 data-i18n>Pembayaran</h2><p data-i18n>Siapa yang talangin dulu, dan ke mana yang lain transfer.</p></div></div>
       <div class="g2">
-        <label class="f">Yang bayar duluan<select id="f-payer"></select></label>
-        <label class="f">Rekening atau e-wallet tujuan<input id="f-acct" placeholder="BCA 123 4567 890 a.n. Nama"></label>
-        <label class="f">Total tertulis di struk<input id="f-check" data-money inputmode="numeric" placeholder="Opsional, untuk cek selisih"></label>
-        <div class="f"><span>Bulatkan ke atas per orang</span><div class="seg" role="group" aria-label="Pembulatan" id="round-seg"><span class="seg-pill" aria-hidden="true"></span><button data-act="round" data-v="0">Pas</button><button data-act="round" data-v="100">100</button><button data-act="round" data-v="500">500</button><button data-act="round" data-v="1000">1.000</button></div></div>
+        <label class="f"><span data-i18n>Yang bayar duluan</span><select id="f-payer"></select></label>
+        <label class="f"><span data-i18n>Rekening atau e-wallet tujuan</span><input id="f-acct" data-i18n-ph="BCA 123 4567 890 a.n. Nama"></label>
+        <label class="f"><span data-i18n>Total tertulis di struk</span><input id="f-check" data-money inputmode="numeric" data-i18n-ph="Opsional, untuk cek selisih"></label>
+        <div class="f"><span data-i18n>Bulatkan ke atas per orang</span><div class="seg" role="group" data-i18n-aria="Pembulatan" id="round-seg"><span class="seg-pill" aria-hidden="true"></span><button data-act="round" data-v="0" data-i18n>Pas</button><button data-act="round" data-v="100">100</button><button data-act="round" data-v="500">500</button><button data-act="round" data-v="1000">1.000</button></div></div>
       </div>
     </div>
   </section>
 
-  <aside class="side" id="struk" aria-label="Struk dan hasil pembagian">
+  <aside class="side" id="struk" data-i18n-aria="Struk dan hasil pembagian">
     <div class="rwrap"><div class="paper zz">
       <div class="rh"><b id="r-place"></b><span id="r-meta"></span></div>
-      <details id="r-det"><summary><span>Pesanan</span><span id="r-count"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="r-lines"></div></details>
+      <details id="r-det"><summary><span data-i18n>Pesanan</span><span id="r-count"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="r-lines"></div></details>
       <div class="rsum" id="r-sum"></div>
       <div class="tot"><span>Total</span><span class="odo-host" id="r-total"></span></div>
       <div class="rc" id="r-check"></div>
       <div class="bar" id="r-bar" aria-hidden="true"></div>
       <ul class="pl" id="r-people"></ul>
       <div class="prog" id="r-prog"></div>
-      <div class="sld" id="sld" hidden><div class="sld-track" id="sld-track"><i class="sld-wash" aria-hidden="true"></i><span class="sld-say">Geser jika semua sudah bayar</span><button type="button" class="sld-grip" id="sld-grip" aria-label="Tandai semua sudah bayar"><span class="sld-arrow" aria-hidden="true"></span><span class="sld-done" aria-hidden="true"></span></button></div></div>
-      <div class="ract"><button class="btn sm" data-act="copyAll" data-ic="copy">Salin ringkasan</button><a class="btn sm dark" id="r-wa" href="https://wa.me/" target="_blank" rel="noopener" data-ic="chat">WhatsApp</a></div>
-      <p class="foot">Split Bill by YMD · terima kasih</p>
+      <div class="sld" id="sld" hidden><div class="sld-track" id="sld-track"><i class="sld-wash" aria-hidden="true"></i><span class="sld-say" data-i18n>Geser jika semua sudah bayar</span><button type="button" class="sld-grip" id="sld-grip" data-i18n-aria="Tandai semua sudah bayar"><span class="sld-arrow" aria-hidden="true"></span><span class="sld-done" aria-hidden="true"></span></button></div></div>
+      <div class="ract"><button class="btn sm" data-act="copyAll" data-ic="copy"><span data-i18n>Salin ringkasan</span></button><a class="btn sm dark" id="r-wa" href="https://wa.me/" target="_blank" rel="noopener" data-ic="chat">WhatsApp</a></div>
+      <p class="foot" data-i18n>Split Bill by YMD · terima kasih</p>
     </div></div>
   </aside>
 </main>
 
-<section class="wrap band" aria-label="Rincian per orang">
-  <div class="bandh"><div><h2>Rincian per orang</h2><p>Tiap tiket bisa disalin jadi pesan dan dikirim langsung ke orangnya.</p></div>
-  <div class="navs"><button class="btn icon" data-act="tkPrev" aria-label="Tiket sebelumnya" data-ic="left"></button><button class="btn icon" data-act="tkNext" aria-label="Tiket berikutnya" data-ic="right"></button></div></div>
-  <div class="tickets" id="slips" tabindex="0" aria-label="Tiket per orang, geser ke samping"></div>
+<section class="wrap band" data-i18n-aria="Rincian per orang">
+  <div class="bandh"><div><h2 data-i18n>Rincian per orang</h2><p data-i18n>Tiap tiket bisa disalin jadi pesan dan dikirim langsung ke orangnya.</p></div>
+  <div class="navs"><button class="btn icon" data-act="tkPrev" data-i18n-aria="Tiket sebelumnya" data-ic="left"></button><button class="btn icon" data-act="tkNext" data-i18n-aria="Tiket berikutnya" data-ic="right"></button></div></div>
+  <div class="tickets" id="slips" tabindex="0" data-i18n-aria="Tiket per orang, geser ke samping"></div>
 </section>
-<p class="wrap pfoot">Split Bill by YMD · diskon, service dan pajak dibagi sesuai porsi makan</p>
+<p class="wrap pfoot" data-i18n>Split Bill by YMD · diskon, service dan pajak dibagi sesuai porsi makan</p>
 
-<div id="mbar"><div><small id="m-n"></small><span id="m-total" class="odo-small"></span></div><button class="btn sm dark" data-act="toR">Lihat struk</button></div>
+<div id="mbar"><div><small id="m-n"></small><span id="m-total" class="odo-small"></span></div><button class="btn sm dark" data-act="toR"><span data-i18n>Lihat struk</span></button></div>
 <div class="modal" id="modal" aria-hidden="true"><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
-<div class="tst" id="toasts" role="region" aria-label="Notifikasi" aria-live="polite"></div>
+<div class="tst" id="toasts" role="region" data-i18n-aria="Notifikasi" aria-live="polite"></div>
 
 <script>
 {
@@ -508,19 +512,103 @@ const ic=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke
 const uid=()=>Math.random().toString(36).slice(2,9)+Math.random().toString(36).slice(2,5);
 const newId=()=>'b'+Date.now().toString(36)+uid();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=new Intl.NumberFormat('id-ID');
+/* ── Language: Indonesian strings are the keys; EN holds the English for each. ── */
+let LANG=(()=>{try{return JSON.parse(localStorage.getItem('sbymd-lang'))==='en'?'en':'id'}catch(e){return 'id'}})();
+const many=(n,one,more)=>n===1?one:more;
+const EN={
+'Ini contoh data. Tekan Baru untuk mulai bill sendiri.':'This is sample data. Press New to start your own bill.',
+'Scan struk':'Scan receipt','Riwayat':'History','Baru':'New','Suara':'Sound','Bahasa':'Language',
+'Efek suara nyala. Ketuk untuk mematikan.':'Sound effects on. Tap to turn off.','Efek suara mati. Ketuk untuk menyalakan.':'Sound effects off. Tap to turn on.',
+'Isi bill':'Bill details','Acara':'Event','Muncul di struk dan pesan WhatsApp.':'Shown on the receipt and in WhatsApp messages.',
+'Nama acara':'Event name','Makan malam tim':'Team dinner','Tempat':'Place','Nama resto atau toko':'Restaurant or shop name','Tanggal':'Date',
+'Siapa saja ikut':'Who is in','Ketik nama lalu Enter. Beberapa nama sekaligus bisa dipisah koma.':'Type a name and press Enter. Separate several names with commas.',
+'Nama peserta baru':"New person's name",'Tambah':'Add','Tambah nama':'Add a name','Mis. Andi, Bela, Citra':'E.g. Andi, Bela, Citra','Belum ada':'None yet',
+'Pesanan':'Orders','Tap pil di bawah tiap item untuk memilih siapa yang makan, atau atur porsi kalau jatahnya beda. Harga bisa ditulis 35rb atau 1,2jt.':'Tap the pill under each item to choose who ate it, or set portions when shares differ. Prices can be typed as 35k or 1.2m.',
+'Tambah item':'Add item','Isi dari foto struk':'Fill from a receipt photo',
+'Diskon, service dan pajak':'Discount, service and tax','Dibagi sesuai porsi makan, jadi yang pesan lebih mahal menanggung lebih banyak.':'Split by what each person ate, so whoever ordered more pays more.',
+'Diskon':'Discount','Service':'Service','Pajak':'Tax','Maks':'Max','maks':'max','Tanpa batas':'No limit','Satuan diskon':'Discount unit','Nilai diskon':'Discount value','Batas maksimal diskon':'Maximum discount',
+'Satuan service':'Service unit','Nilai service':'Service value','Satuan pajak':'Tax unit','Nilai pajak':'Tax value','PPN 11%':'VAT 11%',
+'Pajak dihitung setelah service, seperti di kebanyakan restoran':'Tax is charged after service, as at most restaurants',
+'Biaya lain':'Other fees','Rata untuk ongkir atau parkir. Porsi untuk biaya yang ikut besar pesanan.':'Even for delivery or parking. By share for fees that grow with the order.',
+'Ongkir':'Delivery','Biaya aplikasi':'App fee','Parkir':'Parking','Tip':'Tip','Lainnya':'Other',
+'Pembayaran':'Payment','Siapa yang talangin dulu, dan ke mana yang lain transfer.':'Who paid first, and where everyone else sends their share.',
+'Yang bayar duluan':'Paid by','Rekening atau e-wallet tujuan':'Bank account or e-wallet','BCA 123 4567 890 a.n. Nama':'BCA 123 4567 890, account name',
+'Total tertulis di struk':'Total printed on the receipt','Opsional, untuk cek selisih':'Optional, to check for differences',
+'Bulatkan ke atas per orang':'Round up per person','Pembulatan':'Rounding','Pas':'Exact',
+'Struk dan hasil pembagian':'Receipt and split','Geser jika semua sudah bayar':'Slide when everyone has paid','Tandai semua sudah bayar':'Mark everyone as paid',
+'Salin ringkasan':'Copy summary','Split Bill by YMD · terima kasih':'Split Bill by YMD · thank you',
+'Rincian per orang':'Per person','Tiap tiket bisa disalin jadi pesan dan dikirim langsung ke orangnya.':'Copy any ticket as a message and send it straight to that person.',
+'Tiket sebelumnya':'Previous ticket','Tiket berikutnya':'Next ticket','Tiket per orang, geser ke samping':'Tickets per person, scroll sideways',
+'Split Bill by YMD · diskon, service dan pajak dibagi sesuai porsi makan':'Split Bill by YMD · discount, service and tax split by what each person ate',
+'Lihat struk':'View receipt','Notifikasi':'Notifications',
+'Semua sudah lunas':'Everyone has paid','{n} orang ditandai sudah transfer':v=>many(v.n,'1 person marked as paid',`${v.n} people marked as paid`),
+'Semua lunas':'All paid','Nama peserta':"Person's name",'Hapus {name}':'Remove {name}',
+'{n} orang':v=>many(v.n,'1 person',`${v.n} people`),' · porsi beda':' · different portions','Tambah peserta dulu':'Add people first','Pilih siapa yang makan':'Choose who ate this',
+'Semua':'Everyone','{a} dan {n} lainnya':'{a} and {n} more','Tanpa nama':'No name','Siapa yang makan {name}':'Who ate {name}','item ini':'this item',
+'{w} porsi':v=>many(v.w,'1 portion',`${v.w} portions`),'Ikut makan':'Ate this','Tidak ikut':'Not included',
+'Kurangi porsi {name}':'Fewer portions for {name}','Tambah porsi {name}':'More portions for {name}',
+'Siapa yang makan':'Who ate this','Kosongkan':'Clear','Pilih semua':'Select all','Atur porsi berbeda':'Set different portions',
+'Nama menu':'Item name','Kurangi jumlah {name}':'Decrease quantity of {name}','Jumlah {name}. Seret naik atau turun untuk mengubah.':'Quantity of {name}. Drag up or down to change.',
+'Tambah jumlah {name}':'Increase quantity of {name}','Harga satuan':'Unit price','Hapus item':'Delete item',
+'Belum ada pesanan. Tambah manual atau isi dari foto struk.':'No orders yet. Add them by hand or from a receipt photo.',
+'{n} item':v=>many(v.n,'1 item',`${v.n} items`),
+'Nama biaya':'Fee name','Jumlah biaya':'Fee amount','Cara bagi':'How to split','Rata':'Even','Porsi':'By share','Hapus biaya':'Delete fee',
+'Masing-masing bayar sendiri':'Everyone pays their own','Menyimpan':'Saving','Gagal simpan':'Save failed','Tersimpan':'Saved','Simpan':'Save',
+'Belum ada item untuk orang ini.':'No items for this person yet.','Pembayar':'Paid first','Lunas':'Paid','Belum':'Not yet',
+'Talangin dulu':'Paid for everyone','Transfer ke {name}':'Send to {name}','pembayar':'the payer','Bayar sendiri ke kasir':'Pays the cashier directly',
+'Dibulatkan dari {x}':'Rounded up from {x}','Salin pesan':'Copy message',
+'Bill tanpa judul':'Untitled bill','Belum diberi judul':'Untitled','belum dibagi':'not split','Belum ada pesanan.':'No orders yet.',' (porsi)':' (by share)',
+'{x} belum ada yang ambil. Pilih orangnya di Pesanan.':'{x} not assigned yet. Choose who ate it under Orders.',
+'Cocok dengan total di struk.':'Matches the receipt total.','Selisih {d} dengan total di struk {t}.':'Differs by {d} from the receipt total {t}.',
+'Kelebihan pembulatan {x}':'Rounding surplus {x}',' masuk ke {name}':' goes to {name}','{p}% dari total':'{p}% of total',
+'{name} sudah transfer {x}':'{name} has paid {x}','Terkumpul ke {name}':'Collected by {name}',
+'{n} orang belum transfer':v=>many(v.n,'1 person still to pay',`${v.n} people still to pay`),'Tiap orang bayar bagiannya sendiri.':'Everyone pays their own share.',
+'Belum ada peserta.':'No people yet.','Total · {n} orang':v=>many(v.n,'Total · 1 person',`Total · ${v.n} people`),
+'Split bill':'Split bill',' (bayar duluan)':' (paid first)','Hai {name}, ini bagianmu di *{title}*{place}:':'Hi {name}, here is your share of *{title}*{place}:',
+'Service, pajak dan biaya lain':'Service, tax and other fees',' (setelah diskon)':' (after discount)',
+'Tidak ada yang bisa diurungkan':'Nothing to undo','Diurungkan':'Undone','Urungkan':'Undo','Tutup notifikasi':'Close notification','Tutup':'Close',
+'{name} dihapus':'{name} removed','Peserta':'Person','Item dihapus':'Item deleted','Biaya dihapus':'Fee deleted','Disalin':'Copied',
+'Salin teks ini':'Copy this text','Browser menolak salin otomatis. Tekan lama teksnya lalu salin.':'The browser blocked automatic copying. Long-press the text and copy it.',
+'Tanpa judul':'Untitled','Tersimpan di akun, bisa dibuka dari perangkat lain':'Saved to your account, available on your other devices','Tersimpan di browser ini':'Saved in this browser',
+'Belum ada bill tersimpan. Tekan Simpan setelah selesai membagi.':'No saved bills yet. Press Save when you finish splitting.',
+'Buka':'Open','Hapus':'Delete','Yakin hapus?':'Confirm delete?','Riwayat bill':'Bill history','Memuat riwayat':'Loading history',
+'Tersimpan di akun kamu, bisa dibuka dari perangkat lain.':'Saved to your account, available on your other devices.','Tersimpan di browser ini saja.':'Saved in this browser only.',
+'Mulai bill baru?':'Start a new bill?','Bill sekarang belum disimpan ke riwayat.':'This bill has not been saved to history.',
+'Bill sekarang tetap bisa dibuka dari Riwayat kalau sudah disimpan.':'This bill stays in History if you saved it.',
+'Simpan dulu, lalu bill baru':'Save first, then start a new bill','Bill baru, peserta sama':'New bill, same people','Bill baru, kosong':'New empty bill','Bill baru siap':'New bill ready',
+'Scan foto struk':'Scan a receipt photo','Menyiapkan scan AI':'Getting AI scan ready',
+'Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.':'Use a straight, bright, uncropped photo. AI reads items, quantities, prices, discount, service, tax and total.',
+'Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.':'The receipt text is read on this device. Check the result, especially item names. Use a straight, bright, uncropped photo.',
+'AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.':'AI is not allowed in this view, so the on-device text reader is used.',
+'Mau hasil lebih akurat? Buka {link} untuk scan dengan AI.':'Want a more accurate result? Open {link} to scan with AI.','versi Claude':'the Claude version',
+'Pilih atau foto struk':'Choose or take a receipt photo','atau seret gambar ke sini · JPG, PNG, HEIC':'or drop an image here · JPG, PNG, HEIC','Pilih foto struk':'Choose a receipt photo','Foto struk':'Receipt photo',
+'File harus berupa gambar':'The file must be an image','Membaca struk dengan AI':'Reading the receipt with AI','Biasanya 5 sampai 15 detik.':'Usually 5 to 15 seconds.',
+'Membaca teks struk':'Reading receipt text','Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.':'The first time, the text reader downloads about 5 MB.',
+'Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.':'No items were found. Try a closer, straighter, brighter photo.',
+'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':'Too many requests. Wait a moment and try again.','Gagal membaca struk.':'Could not read the receipt.',
+'Pembaca teks gagal dimuat.':'The text reader failed to load.','Pembaca teks gagal dimuat. Cek koneksi internet lalu coba lagi.':'The text reader failed to load. Check your connection and try again.',
+'Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.':'This browser cannot open the photo. Try JPG or PNG.',
+'Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.':'The text reader cannot run in this view. Open it in a regular browser or fill in by hand.',
+'Struk':'Receipt','{n} item terbaca':v=>many(v.n,'1 item found',`${v.n} items found`),' · dibaca di perangkat, cek lagi':' · read on device, please check',
+'Total hitung':'Calculated total','Total di struk':'Receipt total','Selisih {d} dengan struk. Cek lagi angkanya setelah dipakai.':'Differs by {d} from the receipt. Check the numbers after using it.',
+'Pakai, ganti isi bill':'Use it, replace the bill','Tambahkan ke pesanan':'Add to orders',
+'{n} item masuk dari struk':v=>many(v.n,'1 item added from the receipt',`${v.n} items added from the receipt`),'Tandai siapa makan apa':'Now mark who ate what',
+'Bill ini tidak bisa dibuka':'This bill cannot be opened','Bill dibuka':'Bill opened'};
+function $t(k,v){let x=LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,k)?EN[k]:k;if(typeof x==='function')return x(v||{});
+  return v?x.replace(/\{(\w+)\}/g,(m,a)=>a in v?v[a]:m):x}
+let nf=new Intl.NumberFormat(LANG==='en'?'en-US':'id-ID');
 const fmt=n=>nf.format(Math.round(n||0));
 const rp=n=>(n<-0.5?'−':'')+'Rp '+fmt(Math.abs(n));
-const pctTxt=v=>String(Math.round(v*100)/100).replace('.',',');
+const pctTxt=v=>{const x=String(Math.round(v*100)/100);return LANG==='en'?x:x.replace('.',',')};
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const dateTxt=d=>{if(!d)return'';const t=new Date(d+'T00:00:00');return isNaN(t)?'':t.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+const dateTxt=d=>{if(!d)return'';const t=new Date(d+'T00:00:00');return isNaN(t)?'':t.toLocaleDateString(LANG==='en'?'en-GB':'id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
 const ini=n=>(String(n||'').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase())||'?';
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const FR={'1/2':'½','1/3':'⅓','2/3':'⅔','1/4':'¼','3/4':'¾','1/5':'⅕','2/5':'⅖','3/5':'⅗','4/5':'⅘','1/6':'⅙','5/6':'⅚','1/8':'⅛'};
 const frac=(w,W)=>{const g=gcd(w,W),k=(w/g)+'/'+(W/g);return FR[k]||k};
 function money(v){let s=String(v??'').toLowerCase().replace(/\s|rp/g,'');let m=1;
-  if(/(rb|k)$/.test(s)){m=1e3;s=s.replace(/(rb|k)$/,'')}else if(/jt$/.test(s)){m=1e6;s=s.replace(/jt$/,'')}
+  if(/(rb|k)$/.test(s)){m=1e3;s=s.replace(/(rb|k)$/,'')}else if(/(jt|m)$/.test(s)){m=1e6;s=s.replace(/(jt|m)$/,'')}
   if(m>1){const n=parseFloat(s.replace(',','.'));return isFinite(n)?Math.round(n*m):0}
   const n=parseInt(s.replace(/\D/g,''),10);return isFinite(n)?n:0}
 const pct=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.max(0,n):0};
@@ -574,7 +662,7 @@ function calc(s){
   const tax=tx.mode==='pct'?(tx.after?base+svc:base)*(+tx.val||0)/100:(+tx.val||0);
   const assigned=subtotal-un,n=P.length;let feeTot=0;
   s.fees.forEach(f=>{const a=+f.amount||0;feeTot+=a;if(!n||!a)return;
-    P.forEach(p=>{const v=f.mode==='prop'&&assigned>0?a*per[p.id].sub/assigned:a/n;per[p.id].fee+=v;per[p.id].fees.push({name:f.name||'Biaya lain',v})})});
+    P.forEach(p=>{const v=f.mode==='prop'&&assigned>0?a*per[p.id].sub/assigned:a/n;per[p.id].fee+=v;per[p.id].fees.push({name:f.name||$t('Biaya lain'),v})})});
   const r=s.round||0;let sumPay=0;
   P.forEach(p=>{const o=per[p.id],k=subtotal>0?o.sub/subtotal:0;o.disc=disc*k;o.svc=svc*k;o.tax=tax*k;o.raw=o.sub-o.disc+o.svc+o.tax+o.fee;
     o.pay=o.raw<=0?0:r?Math.ceil((o.raw-0.001)/r)*r:Math.round(o.raw);sumPay+=o.pay});
@@ -621,7 +709,7 @@ function schedule(c,notes,when,volume=1,bend=1){for(const n of notes){const t0=w
   let tail=head;if(n.cut){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=n.cut;head.connect(f);tail=f}
   tail.connect(g).connect(c.destination);if(n.noise)src.start(t0,Math.random()*1.5);else src.start(t0);src.stop(t1+.02)}}
 function play(name,o={}){if(!soundOn||!SND[name])return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=actx||new AC();if(actx.state==='suspended')actx.resume().catch(()=>{});schedule(actx,SND[name],actx.currentTime+.005,o.volume??1,o.pitch??1)}catch(e){}}
-function renderSound(){const b=$('#b-sound');if(!b)return;b.innerHTML=ic(soundOn?'vol':'mute');b.setAttribute('aria-pressed',String(soundOn));b.title=soundOn?'Suara nyala':'Suara mati'}
+function renderSound(){const b=$('#b-sound');if(!b)return;b.innerHTML=ic(soundOn?'vol':'mute')+`<span>${$t('Suara')}</span>`;b.setAttribute('aria-pressed',String(soundOn));b.title=$t(soundOn?'Efek suara nyala. Ketuk untuk mematikan.':'Efek suara mati. Ketuk untuk menyalakan.')}
 
 /* ── Rolling counter: every column COUNTS rather than shows (1284 is 1284 for the ones, 128 for the tens),
    so a carry rolls forward; one spring per column, each a beat after the one to its right. ── */
@@ -629,7 +717,7 @@ class Odo{
   constructor(el,{places=10,prefix='',groups=true,tune=45,stagger=45,blur=50,value=0}={}){
     Object.assign(this,{el,places,prefix,tune,stagger,blur,raf:0,val:Math.max(0,Math.round(value))});
     let h=`<span class="sr"></span>${prefix?`<span class="odo-pre" aria-hidden="true">${esc(prefix)}</span>`:''}<span class="odo" aria-hidden="true">`;
-    for(let p=places-1;p>=0;p--){h+=`<span class="odo-col" data-p="${p}"><span class="odo-strip">${[0,1,2,3,4,5,6,7,8,9,0].map(d=>`<span>${d}</span>`).join('')}</span></span>`;if(groups&&p>0&&p%3===0)h+=`<span class="odo-sep" data-s="${p}">.</span>`}
+    for(let p=places-1;p>=0;p--){h+=`<span class="odo-col" data-p="${p}"><span class="odo-strip">${[0,1,2,3,4,5,6,7,8,9,0].map(d=>`<span>${d}</span>`).join('')}</span></span>`;if(groups&&p>0&&p%3===0)h+=`<span class="odo-sep" data-s="${p}">${SEP()}</span>`}
     el.innerHTML=h+'</span>';this.strips=[];this.colEls=[];
     $$('.odo-col',el).forEach(c=>{const p=+c.dataset.p;this.colEls[p]=c;this.strips[p]=c.firstChild});this.seps=$$('.odo-sep',el);
     this.cols=Array.from({length:places},(_,p)=>{const n=Math.floor(this.val/10**p);return{pos:n,vel:0,target:n,due:[],next:[]}});
@@ -649,6 +737,7 @@ class Odo{
     if(snap)this.paint();else this.run()}
 }
 const ODO={},QTY=new Map();
+const SEP=()=>LANG==='en'?',':'.';
 function bumpQty(id,n){const it=S.items.find(x=>x.id===id);if(!it)return false;const v=clamp((it.qty||0)+n,1,999);if(v===it.qty){play('buzz',{volume:.6});return false}
   it.qty=v;const o=QTY.get(id);o&&o.set(v);const num=$(`.rct[data-q="${id}"] .rct-num`);num&&num.setAttribute('aria-valuenow',v);
   const tt=$(`[data-tot="${id}"]`);if(tt)tt.textContent=fmt(it.qty*it.price);play('tick',{pitch:n>0?1.12:.9,volume:.55});changed();return true}
@@ -679,7 +768,7 @@ function slFinish(){SL.busy=true;SL.anchor=SL.x;SL.shown=0;const tr=$('#sld-trac
   if(STILL){SL.x=0;slPaint()}else SL.stop=springTo(SL.x,0,commit,x=>{SL.x=x;slPaint()});
   setTimeout(markAllPaid,STILL?250:720)}
 function markAllPaid(){const others=S.people.filter(p=>p.id!==S.payer&&!S.paid[p.id]);JUSTPAID=new Map(others.map((p,i)=>[p.id,{from:0,to:1,delay:i*70}]));
-  others.forEach(p=>S.paid[p.id]=true);SL.busy=false;play('paid');changed();toast('Semua sudah lunas',{kind:'success',body:others.length+' orang ditandai sudah transfer'})}
+  others.forEach(p=>S.paid[p.id]=true);SL.busy=false;play('paid');changed();toast($t('Semua sudah lunas'),{kind:'success',body:$t('{n} orang ditandai sudah transfer',{n:others.length})})}
 function allPaid(){const payer=S.people.find(p=>p.id===S.payer);return !!payer&&S.people.length>1&&S.people.every(p=>p.id===S.payer||S.paid[p.id])}
 
 /* ── Toast stack: the newest in front, the ones before it tucked behind with a sliver showing;
@@ -700,33 +789,33 @@ function press(sel,fn){$$(sel).forEach(b=>b.setAttribute('aria-pressed',String(!
 
 function renderInfo(){$('#f-title').value=S.title;$('#f-place').value=S.place;$('#f-date').value=S.date}
 function renderPeople(){
-  $('#people').innerHTML=S.people.map(p=>`<span class="pp" style="--c:${p.color}"><i class="av">${esc(ini(p.name))}</i><input data-pn="${p.id}" value="${esc(p.name)}" size="${Math.max(3,Math.min(16,p.name.length+1))}" aria-label="Nama peserta"><button class="iconbtn" data-act="delPerson" data-id="${p.id}" aria-label="Hapus ${esc(p.name)}">${ic('x')}</button></span>`).join('');
-  $('#p-count').textContent=S.people.length?S.people.length+' orang':'Belum ada';
-  $('#p-new').placeholder=S.people.length?'Tambah nama':'Mis. Andi, Bela, Citra';
+  $('#people').innerHTML=S.people.map(p=>`<span class="pp" style="--c:${p.color}"><i class="av">${esc(ini(p.name))}</i><input data-pn="${p.id}" value="${esc(p.name)}" size="${Math.max(3,Math.min(16,p.name.length+1))}" aria-label="${$t('Nama peserta')}"><button class="iconbtn" data-act="delPerson" data-id="${p.id}" aria-label="${$t('Hapus {name}',{name:esc(p.name)})}">${ic('x')}</button></span>`).join('');
+  $('#p-count').textContent=S.people.length?$t('{n} orang',{n:S.people.length}):$t('Belum ada');
+  $('#p-new').placeholder=S.people.length?$t('Tambah nama'):$t('Mis. Andi, Bela, Citra');
 }
 /* who ate: the Assignees pill (bencho picker). Faces are keyed by person and updated in place,
    so a new one springs in and the rail grows instead of the whole row redrawing. */
 let PIK=null;
-function pikSay(it){const on=S.people.filter(p=>it.split[p.id]>0),n=on.length,odd=it.porsi&&on.some(p=>it.split[p.id]>1)?' · porsi beda':'';
-  if(!S.people.length)return 'Tambah peserta dulu';if(!n)return 'Pilih siapa yang makan';
-  if(n===S.people.length)return `<b>Semua</b> · ${n} orang${odd}`;
-  return (n<=2?on.map(p=>`<b>${esc(p.name||'Tanpa nama')}</b>`).join(', '):`<b>${esc(on[0].name||'Tanpa nama')}</b> dan ${n-1} lainnya`)+odd}
+function pikSay(it){const on=S.people.filter(p=>it.split[p.id]>0),n=on.length,odd=it.porsi&&on.some(p=>it.split[p.id]>1)?$t(' · porsi beda'):'';
+  if(!S.people.length)return $t('Tambah peserta dulu');if(!n)return $t('Pilih siapa yang makan');
+  if(n===S.people.length)return `<b>${$t('Semua')}</b> · ${$t('{n} orang',{n})}${odd}`;
+  return (n<=2?on.map(p=>`<b>${esc(p.name||$t('Tanpa nama'))}</b>`).join(', '):$t('{a} dan {n} lainnya',{a:`<b>${esc(on[0].name||$t('Tanpa nama'))}</b>`,n:n-1}))+odd}
 function pillHTML(it){const on=S.people.filter(p=>it.split[p.id]>0);
-  return `<button type="button" class="pik-pill ${on.length?'':'none'}" data-act="pik" data-id="${it.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="Siapa yang makan ${esc(it.name||'item ini')}"><span class="pik-rail" style="--n:${on.length}">${on.map((p,i)=>`<span class="pik-face" data-p="${p.id}" style="--c:${p.color};--i:${i};z-index:${on.length-i}">${esc(ini(p.name))}</span>`).join('')}</span><span class="pik-say">${pikSay(it)}</span>${ic('chev','pik-chev')}</button>`}
+  return `<button type="button" class="pik-pill ${on.length?'':'none'}" data-act="pik" data-id="${it.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="${$t('Siapa yang makan {name}',{name:esc(it.name||$t('item ini'))})}"><span class="pik-rail" style="--n:${on.length}">${on.map((p,i)=>`<span class="pik-face" data-p="${p.id}" style="--c:${p.color};--i:${i};z-index:${on.length-i}">${esc(ini(p.name))}</span>`).join('')}</span><span class="pik-say">${pikSay(it)}</span>${ic('chev','pik-chev')}</button>`}
 function syncPill(it){const pill=$(`.pik[data-pik="${it.id}"] .pik-pill`);if(!pill)return;const rail=$('.pik-rail',pill),on=S.people.filter(p=>it.split[p.id]>0),keep=new Set(on.map(p=>p.id));
   $$('.pik-face',rail).forEach(f=>{if(!keep.has(f.dataset.p)&&!f.classList.contains('out')){f.classList.remove('in');f.classList.add('out');setTimeout(()=>f.remove(),220)}});
   on.forEach((p,i)=>{let f=$(`.pik-face[data-p="${p.id}"]:not(.out)`,rail);if(!f){f=document.createElement('span');f.className='pik-face in';f.dataset.p=p.id;f.style.setProperty('--c',p.color);f.textContent=ini(p.name);rail.appendChild(f)}
     f.style.setProperty('--i',i);f.style.zIndex=String(on.length-i)});
   rail.style.setProperty('--n',on.length);pill.classList.toggle('none',!on.length);$('.pik-say',pill).innerHTML=pikSay(it)}
-function rowHTML(it,p,i){const w=it.split[p.id]||0,role=w?(it.porsi?`${w} porsi`:'Ikut makan'):'Tidak ikut';
-  if(it.porsi)return `<div class="pik-row" role="group" aria-label="${esc(p.name)}" data-p="${p.id}" aria-checked="${!!w}" style="animation-delay:${i*25}ms"><i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="pik-who"><span class="pik-name">${esc(p.name||'Tanpa nama')}</span><span class="pik-role">${role}</span></span><span class="pik-stp"><button type="button" data-act="pikStep" data-id="${it.id}" data-p="${p.id}" data-d="-1" aria-label="Kurangi porsi ${esc(p.name)}" ${w?'':'disabled'}>${ic('minus')}</button><span class="ct" aria-live="polite">${w}</span><button type="button" data-act="pikStep" data-id="${it.id}" data-p="${p.id}" data-d="1" aria-label="Tambah porsi ${esc(p.name)}">${ic('plus')}</button></span></div>`;
-  return `<button type="button" class="pik-row" role="checkbox" aria-checked="${!!w}" data-act="pikRow" data-id="${it.id}" data-p="${p.id}" style="animation-delay:${i*25}ms"><i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="pik-who"><span class="pik-name">${esc(p.name||'Tanpa nama')}</span><span class="pik-role">${role}</span></span><span class="pik-mark">${ic('check')}</span></button>`}
+function rowHTML(it,p,i){const w=it.split[p.id]||0,role=w?(it.porsi?`${$t('{w} porsi',{w})}`:$t('Ikut makan')):$t('Tidak ikut');
+  if(it.porsi)return `<div class="pik-row" role="group" aria-label="${esc(p.name)}" data-p="${p.id}" aria-checked="${!!w}" style="animation-delay:${i*25}ms"><i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="pik-who"><span class="pik-name">${esc(p.name||$t('Tanpa nama'))}</span><span class="pik-role">${role}</span></span><span class="pik-stp"><button type="button" data-act="pikStep" data-id="${it.id}" data-p="${p.id}" data-d="-1" aria-label="${$t('Kurangi porsi {name}',{name:esc(p.name)})}" ${w?'':'disabled'}>${ic('minus')}</button><span class="ct" aria-live="polite">${w}</span><button type="button" data-act="pikStep" data-id="${it.id}" data-p="${p.id}" data-d="1" aria-label="${$t('Tambah porsi {name}',{name:esc(p.name)})}">${ic('plus')}</button></span></div>`;
+  return `<button type="button" class="pik-row" role="checkbox" aria-checked="${!!w}" data-act="pikRow" data-id="${it.id}" data-p="${p.id}" style="animation-delay:${i*25}ms"><i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="pik-who"><span class="pik-name">${esc(p.name||$t('Tanpa nama'))}</span><span class="pik-role">${role}</span></span><span class="pik-mark">${ic('check')}</span></button>`}
 function cardHTML(it){const all=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);
-  return `<div class="pik-card" role="dialog" aria-label="Siapa yang makan ${esc(it.name||'item ini')}"><div class="pik-head"><span>Siapa yang makan</span><button type="button" class="pik-link" data-act="pikAll" data-id="${it.id}">${all?'Kosongkan':'Pilih semua'}</button></div><div class="pik-list">${S.people.map((p,i)=>rowHTML(it,p,i)).join('')}</div><div class="pik-foot"><span id="sw-${it.id}">Atur porsi berbeda</span><button type="button" class="sw" role="switch" aria-checked="${it.porsi}" aria-labelledby="sw-${it.id}" data-act="pikPorsi" data-id="${it.id}"></button></div></div>`}
+  return `<div class="pik-card" role="dialog" aria-label="${$t('Siapa yang makan {name}',{name:esc(it.name||$t('item ini'))})}"><div class="pik-head"><span>${$t('Siapa yang makan')}</span><button type="button" class="pik-link" data-act="pikAll" data-id="${it.id}">${all?$t('Kosongkan'):$t('Pilih semua')}</button></div><div class="pik-list">${S.people.map((p,i)=>rowHTML(it,p,i)).join('')}</div><div class="pik-foot"><span id="sw-${it.id}">${$t('Atur porsi berbeda')}</span><button type="button" class="sw" role="switch" aria-checked="${it.porsi}" aria-labelledby="sw-${it.id}" data-act="pikPorsi" data-id="${it.id}"></button></div></div>`}
 function syncCard(it,dir,pid){const card=$(`.pik[data-pik="${it.id}"] .pik-card`);if(!card)return;
-  S.people.forEach(p=>{const r=$(`.pik-row[data-p="${p.id}"]`,card);if(!r)return;const w=it.split[p.id]||0;r.setAttribute('aria-checked',String(!!w));$('.pik-role',r).textContent=w?(it.porsi?`${w} porsi`:'Ikut makan'):'Tidak ikut';
+  S.people.forEach(p=>{const r=$(`.pik-row[data-p="${p.id}"]`,card);if(!r)return;const w=it.split[p.id]||0;r.setAttribute('aria-checked',String(!!w));$('.pik-role',r).textContent=w?(it.porsi?`${$t('{w} porsi',{w})}`:$t('Ikut makan')):$t('Tidak ikut');
     const ct=$('.ct',r);if(ct){ct.textContent=w;const m=$('[data-d="-1"]',r);m.disabled=!w;if(dir&&p.id===pid){ct.classList.remove('up','down');void ct.offsetWidth;ct.classList.add(dir)}}});
-  const all=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);$('.pik-link',card).textContent=all?'Kosongkan':'Pilih semua'}
+  const all=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);$('.pik-link',card).textContent=all?$t('Kosongkan'):$t('Pilih semua')}
 function openPik(id){closePik();const it=S.items.find(x=>x.id===id),box=$(`.pik[data-pik="${id}"]`);if(!it||!box||!S.people.length)return;
   box.insertAdjacentHTML('beforeend',cardHTML(it));$('.pik-pill',box).setAttribute('aria-expanded','true');PIK=id;play('wisp',{volume:.6});
   const first=$('.pik-row button,button.pik-row',box);first&&first.focus({preventScroll:true});
@@ -734,22 +823,22 @@ function openPik(id){closePik();const it=S.items.find(x=>x.id===id),box=$(`.pik[
 function closePik(focus){if(!PIK)return;const box=$(`.pik[data-pik="${PIK}"]`);PIK=null;if(!box)return;const c=$('.pik-card',box);c&&c.remove();const pill=$('.pik-pill',box);pill.setAttribute('aria-expanded','false');if(focus)pill.focus()}
 function itemHTML(it){
   return `<div class="item" data-row="${it.id}"><div class="irow">
-    <input class="in iname" data-f="name" data-id="${it.id}" value="${esc(it.name)}" placeholder="Nama menu" aria-label="Nama menu">
-    <div class="rct" data-q="${it.id}"><button type="button" class="rct-btn" data-qd="-1" aria-label="Kurangi jumlah ${esc(it.name)}">${ic('minus')}</button><div class="rct-num" role="spinbutton" tabindex="0" aria-label="Jumlah ${esc(it.name)}. Seret naik atau turun untuk mengubah." aria-valuemin="1" aria-valuemax="999" aria-valuenow="${it.qty}"></div><button type="button" class="rct-btn" data-qd="1" aria-label="Tambah jumlah ${esc(it.name)}">${ic('plus')}</button></div>
-    <label class="u"><span>Rp</span><input class="in" data-f="price" data-id="${it.id}" data-money inputmode="numeric" value="${it.price?fmt(it.price):''}" placeholder="0" aria-label="Harga satuan"></label>
+    <input class="in iname" data-f="name" data-id="${it.id}" value="${esc(it.name)}" placeholder="${$t('Nama menu')}" aria-label="${$t('Nama menu')}">
+    <div class="rct" data-q="${it.id}"><button type="button" class="rct-btn" data-qd="-1" aria-label="${$t('Kurangi jumlah {name}',{name:esc(it.name)})}">${ic('minus')}</button><div class="rct-num" role="spinbutton" tabindex="0" aria-label="${$t('Jumlah {name}. Seret naik atau turun untuk mengubah.',{name:esc(it.name)})}" aria-valuemin="1" aria-valuemax="999" aria-valuenow="${it.qty}"></div><button type="button" class="rct-btn" data-qd="1" aria-label="${$t('Tambah jumlah {name}',{name:esc(it.name)})}">${ic('plus')}</button></div>
+    <label class="u"><span>Rp</span><input class="in" data-f="price" data-id="${it.id}" data-money inputmode="numeric" value="${it.price?fmt(it.price):''}" placeholder="0" aria-label="${$t('Harga satuan')}"></label>
     <output class="itot" data-tot="${it.id}">${fmt(it.qty*it.price)}</output>
-    <button class="iconbtn" data-act="delItem" data-id="${it.id}" aria-label="Hapus item">${ic('trash')}</button></div>
+    <button class="iconbtn" data-act="delItem" data-id="${it.id}" aria-label="${$t('Hapus item')}">${ic('trash')}</button></div>
     <div class="pik" data-pik="${it.id}">${pillHTML(it)}</div></div>`;
 }
 function renderItems(){
   PIK=null;
-  $('#items').innerHTML=S.items.map(itemHTML).join('')||'<p class="empty">Belum ada pesanan. Tambah manual atau isi dari foto struk.</p>';
-  $('#i-count').textContent=S.items.length?S.items.length+' item':'';
+  $('#items').innerHTML=S.items.map(itemHTML).join('')||'<p class="empty">'+$t('Belum ada pesanan. Tambah manual atau isi dari foto struk.')+'</p>';
+  $('#i-count').textContent=S.items.length?$t('{n} item',{n:S.items.length}):'';
   if(JUST){const el=$(`.stp[data-i="${JUST.id}"][data-p="${JUST.p}"] .ct`);if(el)el.classList.add(JUST.dir);JUST=null}
   QTY.clear();$$('.rct').forEach(r=>{const it=S.items.find(x=>x.id===r.dataset.q);if(it)QTY.set(it.id,new Odo($('.rct-num',r),{places:3,groups:false,value:it.qty}))});
 }
 function renderFees(){
-  $('#fees').innerHTML=S.fees.map(f=>`<div class="fee"><input class="in fn" data-ff="name" data-id="${f.id}" value="${esc(f.name)}" placeholder="Nama biaya" aria-label="Nama biaya"><label class="u"><span>Rp</span><input class="in" data-ff="amount" data-id="${f.id}" data-money inputmode="numeric" value="${f.amount?fmt(f.amount):''}" placeholder="0" aria-label="Jumlah biaya"></label><div class="seg" role="group" aria-label="Cara bagi"><span class="seg-pill" aria-hidden="true"></span><button data-act="feeMode" data-id="${f.id}" data-v="rata" aria-pressed="${f.mode==='rata'}">Rata</button><button data-act="feeMode" data-id="${f.id}" data-v="prop" aria-pressed="${f.mode==='prop'}">Porsi</button></div><button class="iconbtn" data-act="delFee" data-id="${f.id}" aria-label="Hapus biaya">${ic('trash')}</button></div>`).join('');
+  $('#fees').innerHTML=S.fees.map(f=>`<div class="fee"><input class="in fn" data-ff="name" data-id="${f.id}" value="${esc(f.name)}" placeholder="${$t('Nama biaya')}" aria-label="${$t('Nama biaya')}"><label class="u"><span>Rp</span><input class="in" data-ff="amount" data-id="${f.id}" data-money inputmode="numeric" value="${f.amount?fmt(f.amount):''}" placeholder="0" aria-label="${$t('Jumlah biaya')}"></label><div class="seg" role="group" aria-label="${$t('Cara bagi')}"><span class="seg-pill" aria-hidden="true"></span><button data-act="feeMode" data-id="${f.id}" data-v="rata" aria-pressed="${f.mode==='rata'}">${$t('Rata')}</button><button data-act="feeMode" data-id="${f.id}" data-v="prop" aria-pressed="${f.mode==='prop'}">${$t('Porsi')}</button></div><button class="iconbtn" data-act="delFee" data-id="${f.id}" aria-label="${$t('Hapus biaya')}">${ic('trash')}</button></div>`).join('');
   placeSegs();
 }
 function renderCharges(){
@@ -761,93 +850,93 @@ function renderCharges(){
   placeSegs();
 }
 function renderPay(){
-  const sel=$('#f-payer');sel.innerHTML='<option value="">Masing-masing bayar sendiri</option>'+S.people.map(p=>`<option value="${p.id}">${esc(p.name||'Tanpa nama')}</option>`).join('');sel.value=S.payer||'';
+  const sel=$('#f-payer');sel.innerHTML='<option value="">'+$t('Masing-masing bayar sendiri')+'</option>'+S.people.map(p=>`<option value="${p.id}">${esc(p.name||$t('Tanpa nama'))}</option>`).join('');sel.value=S.payer||'';
   $('#f-acct').value=S.account;$('#f-check').value=S.check?fmt(S.check):'';
-  press('#round-seg button',b=>+b.dataset.v===S.round);placeSegs();
+  $('#round-seg [data-v="1000"]').textContent=fmt(1000);press('#round-seg button',b=>+b.dataset.v===S.round);placeSegs();
 }
 function updSave(state){
   const b=$('#b-save');if(!b)return;b.classList.remove('done','bad');
-  if(state==='saving'){b.innerHTML='<span class="spin" aria-hidden="true"></span>Menyimpan';return}
-  if(state==='fail'){b.classList.add('bad');b.innerHTML=ic('alert')+'Gagal simpan';setTimeout(()=>updSave(),2600);return}
-  if(!dirty&&savedOnce){b.classList.add('done');b.innerHTML=ic('check')+'Tersimpan';return}
-  b.innerHTML=ic('save')+'Simpan'+(dirty?'<i class="dot" aria-hidden="true"></i>':'');
+  if(state==='saving'){b.innerHTML='<span class="spin" aria-hidden="true"></span>'+$t('Menyimpan');return}
+  if(state==='fail'){b.classList.add('bad');b.innerHTML=ic('alert')+$t('Gagal simpan');setTimeout(()=>updSave(),2600);return}
+  if(!dirty&&savedOnce){b.classList.add('done');b.innerHTML=ic('check')+$t('Tersimpan');return}
+  b.innerHTML=ic('save')+$t('Simpan')+(dirty?'<i class="dot" aria-hidden="true"></i>':'');
 }
 function slipHTML(p,C){
   const o=C.per[p.id],isPayer=p.id===S.payer,payer=S.people.find(x=>x.id===S.payer),paid=!!S.paid[p.id];
-  const lines=o.lines.map(l=>`<div class="rl"><span>${esc(l.name)}${l.W>1?` <em>${frac(l.w,l.W)}</em>`:''}</span><span>${fmt(l.v)}</span></div>`).join('')||'<div class="m">Belum ada item untuk orang ini.</div>';
-  const ex=[['Diskon',-o.disc],['Service',o.svc],['Pajak',o.tax],...o.fees.map(f=>[f.name,f.v])].filter(([,v])=>Math.abs(v)>=0.5).map(([n,v])=>`<div class="rl m"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('');
-  const st=isPayer?'<span class="st ac">Pembayar</span>':!payer?'':paid?`<span class="st ok">${ic('check')}Lunas</span>`:'<span class="st">Belum</span>';
-  const to=isPayer?'Talangin dulu':payer?'Transfer ke '+esc(payer.name||'pembayar'):'Bayar sendiri ke kasir';
-  return `<article class="tk" style="--c:${p.color}"><header><i class="av">${esc(ini(p.name))}</i><div><b>${esc(p.name||'Tanpa nama')}</b><small>${to}</small></div>${st}</header>
-  <div class="big">${rp(o.pay)}</div><p class="mut">${S.round&&Math.abs(o.raw-o.pay)>=1?'Dibulatkan dari '+rp(o.raw):''}</p>
+  const lines=o.lines.map(l=>`<div class="rl"><span>${esc(l.name)}${l.W>1?` <em>${frac(l.w,l.W)}</em>`:''}</span><span>${fmt(l.v)}</span></div>`).join('')||'<div class="m">'+$t('Belum ada item untuk orang ini.')+'</div>';
+  const ex=[[$t('Diskon'),-o.disc],['Service',o.svc],[$t('Pajak'),o.tax],...o.fees.map(f=>[f.name,f.v])].filter(([,v])=>Math.abs(v)>=0.5).map(([n,v])=>`<div class="rl m"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('');
+  const st=isPayer?`<span class="st ac">${$t('Pembayar')}</span>`:!payer?'':paid?`<span class="st ok">${ic('check')}${$t('Lunas')}</span>`:`<span class="st">${$t('Belum')}</span>`;
+  const to=isPayer?$t('Talangin dulu'):payer?$t('Transfer ke {name}',{name:esc(payer.name||$t('pembayar'))}):$t('Bayar sendiri ke kasir');
+  return `<article class="tk" style="--c:${p.color}"><header><i class="av">${esc(ini(p.name))}</i><div><b>${esc(p.name||$t('Tanpa nama'))}</b><small>${to}</small></div>${st}</header>
+  <div class="big">${rp(o.pay)}</div><p class="mut">${S.round&&Math.abs(o.raw-o.pay)>=1?$t('Dibulatkan dari {x}',{x:rp(o.raw)}):''}</p>
   <div class="perf" aria-hidden="true"></div>
   <div class="tl">${lines}<div class="rl m" style="margin-top:6px"><span>Subtotal</span><span>${fmt(o.sub)}</span></div>${ex}<div class="rl t"><span>Total</span><span>${fmt(o.raw)}</span></div></div>
-  <div class="sp"></div><button class="btn sm" data-act="copyOne" data-p="${p.id}">${ic('copy')}Salin pesan</button></article>`;
+  <div class="sp"></div><button class="btn sm" data-act="copyOne" data-p="${p.id}">${ic('copy')}${$t('Salin pesan')}</button></article>`;
 }
 function renderOut(){
   const C=calc(S),P=S.people,payer=P.find(p=>p.id===S.payer);
-  $('#h-sub').textContent=[S.title||'Bill tanpa judul',S.place,dateTxt(S.date)].filter(Boolean).join(' · ');
+  $('#h-sub').textContent=[S.title||$t('Bill tanpa judul'),S.place,dateTxt(S.date)].filter(Boolean).join(' · ');
   $('#h-note').hidden=!S.sample;updSave();
   $('#r-place').textContent=S.place||'Split Bill';
-  $('#r-meta').textContent=[S.title,dateTxt(S.date)].filter(Boolean).join(' · ')||'Belum diberi judul';
-  $('#r-count').textContent=S.items.length+' item';
+  $('#r-meta').textContent=[S.title,dateTxt(S.date)].filter(Boolean).join(' · ')||$t('Belum diberi judul');
+  $('#r-count').textContent=$t('{n} item',{n:S.items.length});
   $('#r-lines').innerHTML=S.items.map(it=>{const who=P.filter(p=>it.split[p.id]>0);
-    return `<div class="rl"><span>${it.qty} × ${esc(it.name||'Item')}</span><span>${fmt(it.qty*it.price)}</span></div><div class="rs"><span>@ ${fmt(it.price)}</span><span class="stack">${who.map(p=>`<i style="--c:${p.color}" title="${esc(p.name)}${it.split[p.id]>1?' ×'+it.split[p.id]:''}">${esc(ini(p.name))}</i>`).join('')||'<i class="no">belum dibagi</i>'}</span></div>`}).join('')||'<p class="rc m">Belum ada pesanan.</p>';
+    return `<div class="rl"><span>${it.qty} × ${esc(it.name||'Item')}</span><span>${fmt(it.qty*it.price)}</span></div><div class="rs"><span>@ ${fmt(it.price)}</span><span class="stack">${who.map(p=>`<i style="--c:${p.color}" title="${esc(p.name)}${it.split[p.id]>1?' ×'+it.split[p.id]:''}">${esc(ini(p.name))}</i>`).join('')||`<i class="no">${$t('belum dibagi')}</i>`}</span></div>`}).join('')||`<p class="rc m">${$t('Belum ada pesanan.')}</p>`;
   const rows=[['Subtotal',C.subtotal]];
-  if(C.disc>=0.5)rows.push([S.disc.mode==='pct'?`Diskon ${pctTxt(S.disc.val)}%${S.disc.cap?' maks '+fmt(S.disc.cap):''}`:'Diskon',-C.disc]);
+  if(C.disc>=0.5)rows.push([S.disc.mode==='pct'?`${$t('Diskon')} ${pctTxt(S.disc.val)}%${S.disc.cap?' '+$t('maks')+' '+fmt(S.disc.cap):''}`:$t('Diskon'),-C.disc]);
   if(C.svc>=0.5)rows.push([S.svc.mode==='pct'?`Service ${pctTxt(S.svc.val)}%`:'Service',C.svc]);
-  if(C.tax>=0.5)rows.push([S.tax.mode==='pct'?`Pajak ${pctTxt(S.tax.val)}%`:'Pajak',C.tax]);
-  S.fees.forEach(f=>{if(f.amount)rows.push([(f.name||'Biaya lain')+(f.mode==='prop'?' (porsi)':''),f.amount])});
+  if(C.tax>=0.5)rows.push([S.tax.mode==='pct'?`${$t('Pajak')} ${pctTxt(S.tax.val)}%`:$t('Pajak'),C.tax]);
+  S.fees.forEach(f=>{if(f.amount)rows.push([(f.name||$t('Biaya lain'))+(f.mode==='prop'?$t(' (porsi)'):''),f.amount])});
   $('#r-sum').innerHTML=rows.map(([n,v])=>`<div class="rl"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('');
   ODO.total&&ODO.total.set(C.total);
   const notes=[];
-  if(C.un>0)notes.push(`<div class="w">${rp(C.unTotal)} belum ada yang ambil. Pilih orangnya di Pesanan.</div>`);
-  if(S.check>0){const df=S.check-C.total;notes.push(Math.abs(df)<1?'<div class="k">Cocok dengan total di struk.</div>':`<div class="w">Selisih ${rp(df)} dengan total di struk ${fmt(S.check)}.</div>`)}
-  if(S.round&&P.length){const ex=C.sumPay-(C.total-C.unTotal);if(ex>=1)notes.push(`<div class="m">Kelebihan pembulatan ${rp(ex)}${payer?' masuk ke '+esc(payer.name):''}.</div>`)}
+  if(C.un>0)notes.push(`<div class="w">${$t('{x} belum ada yang ambil. Pilih orangnya di Pesanan.',{x:rp(C.unTotal)})}</div>`);
+  if(S.check>0){const df=S.check-C.total;notes.push(Math.abs(df)<1?`<div class="k">${$t('Cocok dengan total di struk.')}</div>`:`<div class="w">${$t('Selisih {d} dengan total di struk {t}.',{d:rp(df),t:fmt(S.check)})}</div>`)}
+  if(S.round&&P.length){const ex=C.sumPay-(C.total-C.unTotal);if(ex>=1)notes.push(`<div class="m">${$t('Kelebihan pembulatan {x}',{x:rp(ex)})}${payer?$t(' masuk ke {name}',{name:esc(payer.name)}):''}.</div>`)}
   $('#r-check').innerHTML=notes.join('');
   $('#r-bar').innerHTML=P.filter(p=>C.per[p.id].raw>0).map(p=>`<span style="--c:${p.color};flex:${C.per[p.id].raw} 1 0"></span>`).join('')+(C.unTotal>0?`<span class="un" style="flex:${C.unTotal} 1 0"></span>`:'');
-  $('#r-people').innerHTML=P.map(p=>{const o=C.per[p.id],me=p.id===S.payer,pd=!!S.paid[p.id],sub=me?'Pembayar':C.total>0?Math.round(o.raw/C.total*100)+'% dari total':'';
-    const inner=`<i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="nm"><span class="ckw">${esc(p.name||'Tanpa nama')}<i class="ckrule"></i></span><small>${sub}</small></span><b><span class="ckw">${rp(o.pay)}<i class="ckrule"></i></span></b>`;
+  $('#r-people').innerHTML=P.map(p=>{const o=C.per[p.id],me=p.id===S.payer,pd=!!S.paid[p.id],sub=me?$t('Pembayar'):C.total>0?$t('{p}% dari total',{p:Math.round(o.raw/C.total*100)}):'';
+    const inner=`<i class="av" style="--c:${p.color}">${esc(ini(p.name))}</i><span class="nm"><span class="ckw">${esc(p.name||$t('Tanpa nama'))}<i class="ckrule"></i></span><small>${sub}</small></span><b><span class="ckw">${rp(o.pay)}<i class="ckrule"></i></span></b>`;
     if(!payer||me)return `<li><div class="ckr">${inner}<span></span></div></li>`;
-    return `<li><button type="button" class="ckr" role="checkbox" aria-checked="${pd}" data-act="paid" data-p="${p.id}" aria-label="${esc(p.name||'Tanpa nama')} sudah transfer ${esc(rp(o.pay))}">${inner}<span class="ckbox" aria-hidden="true"><span class="ckfill"></span><svg class="cktick" viewBox="0 0 24 24"><path d="M6 12.4 L10.3 16.7 L18 7.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></button></li>`}).join('')||'<li style="padding:12px 0;color:var(--text-muted)">Tambahkan peserta untuk mulai membagi.</li>';
+    return `<li><button type="button" class="ckr" role="checkbox" aria-checked="${pd}" data-act="paid" data-p="${p.id}" aria-label="${$t('{name} sudah transfer {x}',{name:esc(p.name||$t('Tanpa nama')),x:esc(rp(o.pay))})}">${inner}<span class="ckbox" aria-hidden="true"><span class="ckfill"></span><svg class="cktick" viewBox="0 0 24 24"><path d="M6 12.4 L10.3 16.7 L18 7.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></button></li>`}).join('')||'<li style="padding:12px 0;color:var(--text-muted)">Tambahkan peserta untuk mulai membagi.</li>';
   $$('#r-people .ckr[data-p]').forEach(r=>{const id=r.dataset.p,jp=JUSTPAID&&JUSTPAID.get(id);if(jp){paintCheck(r,jp.from);setTimeout(()=>animCheck(r,jp.from,jp.to),jp.delay||0)}else paintCheck(r,S.paid[id]?1:0)});
   JUSTPAID=null;
   if(payer&&P.length>1){const others=P.filter(p=>p.id!==S.payer),tg=others.reduce((a,p)=>a+C.per[p.id].pay,0),col=others.reduce((a,p)=>a+(S.paid[p.id]?C.per[p.id].pay:0),0),left=others.filter(p=>!S.paid[p.id]).length;
-    $('#r-prog').innerHTML=`<div class="rl"><span>Terkumpul ke ${esc(payer.name||'pembayar')}</span><span>${rp(col)} / ${fmt(tg)}</span></div><div class="pb ${left?'':'full'}"><i style="width:${tg?col/tg*100:0}%"></i></div><div style="color:var(--text-muted);font-size:12px">${left?left+' orang belum transfer':'Semua sudah lunas'}</div>`}
-  else $('#r-prog').innerHTML=P.length?'<div style="color:var(--text-muted)">Tiap orang bayar bagiannya sendiri.</div>':'';
+    $('#r-prog').innerHTML=`<div class="rl"><span>${$t('Terkumpul ke {name}',{name:esc(payer.name||$t('pembayar'))})}</span><span>${rp(col)} / ${fmt(tg)}</span></div><div class="pb ${left?'':'full'}"><i style="width:${tg?col/tg*100:0}%"></i></div><div style="color:var(--text-muted);font-size:12px">${left?$t('{n} orang belum transfer',{n:left}):$t('Semua sudah lunas')}</div>`}
+  else $('#r-prog').innerHTML=P.length?`<div style="color:var(--text-muted)">${$t('Tiap orang bayar bagiannya sendiri.')}</div>`:'';
   {const show=!!payer&&P.some(p=>p.id!==S.payer&&!S.paid[p.id]);if(!SL.busy){$('#sld').hidden=!show;if(show)slReset()}}
   $('#r-wa').href='https://wa.me/?text='+encodeURIComponent(waText(C));
-  $('#slips').innerHTML=P.map(p=>slipHTML(p,C)).join('')||'<p class="empty">Belum ada peserta.</p>';
-  ODO.m&&ODO.m.set(C.total);$('#m-n').textContent=P.length?`Total · ${P.length} orang`:'Total';
+  $('#slips').innerHTML=P.map(p=>slipHTML(p,C)).join('')||`<p class="empty">${$t('Belum ada peserta.')}</p>`;
+  ODO.m&&ODO.m.set(C.total);$('#m-n').textContent=P.length?$t('Total · {n} orang',{n:P.length}):'Total';
   press('[data-act="svcPre"]',b=>S.svc.mode==='pct'&&S.svc.val===+b.dataset.v);
   press('[data-act="taxPre"]',b=>S.tax.mode==='pct'&&S.tax.val===+b.dataset.v);
 }
 function renderAll(){renderInfo();renderPeople();renderItems();renderFees();renderCharges();renderPay();renderOut()}
 
 function waText(C){
-  const payer=S.people.find(p=>p.id===S.payer),L=[`*${S.title||'Split bill'}*`],meta=[S.place,dateTxt(S.date)].filter(Boolean).join(' · ');
-  if(meta)L.push(meta);L.push(`Total: ${rp(C.total)}`,'');
-  S.people.forEach(p=>{const o=C.per[p.id];L.push(`• ${p.name||'Tanpa nama'}: ${rp(o.pay)}${p.id===S.payer?' (bayar duluan)':S.paid[p.id]&&payer?' ✅':''}`)});
-  if(payer)L.push('',`Transfer ke ${payer.name}${S.account?': '+S.account:''}`);
-  L.push('','_Split Bill by YMD_');return L.join('\n');
+  const payer=S.people.find(p=>p.id===S.payer),out=[`*${S.title||$t('Split bill')}*`],meta=[S.place,dateTxt(S.date)].filter(Boolean).join(' · ');
+  if(meta)out.push(meta);out.push(`Total: ${rp(C.total)}`,'');
+  S.people.forEach(p=>{const o=C.per[p.id];out.push(`• ${p.name||$t('Tanpa nama')}: ${rp(o.pay)}${p.id===S.payer?$t(' (bayar duluan)'):S.paid[p.id]&&payer?' ✅':''}`)});
+  if(payer)out.push('',$t('Transfer ke {name}',{name:payer.name})+(S.account?': '+S.account:''));
+  out.push('','_Split Bill by YMD_');return out.join('\n');
 }
 function personText(pid,C){
   const p=S.people.find(x=>x.id===pid);if(!p)return'';const o=C.per[pid],payer=S.people.find(x=>x.id===S.payer);
-  const L=[`Hai ${p.name}, ini bagianmu di *${S.title||'split bill'}*${S.place?' ('+S.place+')':''}:`,''];
-  o.lines.forEach(l=>L.push(`• ${l.name}${l.W>1?' ('+frac(l.w,l.W)+')':''}: ${rp(l.v)}`));
-  const ex=o.svc+o.tax+o.fee-o.disc;if(Math.abs(ex)>=1)L.push(`• Service, pajak dan biaya lain${o.disc>0?' (setelah diskon)':''}: ${rp(ex)}`);
-  L.push('',`*Total: ${rp(o.pay)}*`);if(payer&&payer.id!==pid)L.push(`Transfer ke ${payer.name}${S.account?': '+S.account:''}`);
-  L.push('','_Split Bill by YMD_');return L.join('\n');
+  const out=[$t('Hai {name}, ini bagianmu di *{title}*{place}:',{name:p.name,title:S.title||$t('Split bill'),place:S.place?' ('+S.place+')':''}),''];
+  o.lines.forEach(l=>out.push(`• ${l.name}${l.W>1?' ('+frac(l.w,l.W)+')':''}: ${rp(l.v)}`));
+  const ex=o.svc+o.tax+o.fee-o.disc;if(Math.abs(ex)>=1)out.push(`• ${$t('Service, pajak dan biaya lain')}${o.disc>0?$t(' (setelah diskon)'):''}: ${rp(ex)}`);
+  out.push('',`*Total: ${rp(o.pay)}*`);if(payer&&payer.id!==pid)out.push($t('Transfer ke {name}',{name:payer.name})+(S.account?': '+S.account:''));
+  out.push('','_Split Bill by YMD_');return out.join('\n');
 }
 
 let dt;
 function draft(){clearTimeout(dt);dt=setTimeout(()=>LS.set(DK,S),400)}
 function changed(){S.sample=false;dirty=true;draft();renderOut()}
 function pushUndo(){UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift()}
-function undo(){const v=UNDO.pop();if(!v){toast('Tidak ada yang bisa diurungkan',{kind:'info'});return}S=norm(JSON.parse(v));dirty=true;renderAll();draft();play('wisp');toast('Diurungkan',{kind:'info'})}
+function undo(){const v=UNDO.pop();if(!v){toast($t('Tidak ada yang bisa diurungkan'),{kind:'info'});return}S=norm(JSON.parse(v));dirty=true;renderAll();draft();play('wisp');toast($t('Diurungkan'),{kind:'info'})}
 function toast(title,opt){const o=opt===true?{undo:true}:(opt||{}),kind=o.kind||(o.undo?'info':'success'),el=document.createElement('div');
   el.className='tst-toast';el.dataset.kind=kind;
-  el.innerHTML=`<span class="tst-icon">${ic(kind==='error'?'xcircle':kind==='info'?'info':'checkc')}</span><span class="tst-text"><b>${esc(title)}</b>${o.body?`<span>${esc(o.body)}</span>`:''}</span>${o.undo?'<button type="button" class="tst-act" data-act="undo">Urungkan</button>':''}<button type="button" class="tst-x" aria-label="Tutup notifikasi">${ic('x')}</button>`;
+  el.innerHTML=`<span class="tst-icon">${ic(kind==='error'?'xcircle':kind==='info'?'info':'checkc')}</span><span class="tst-text"><b>${esc(title)}</b>${o.body?`<span>${esc(o.body)}</span>`:''}</span>${o.undo?`<button type="button" class="tst-act" data-act="undo">${$t('Urungkan')}</button>`:''}<button type="button" class="tst-x" aria-label="${$t('Tutup notifikasi')}">${ic('x')}</button>`;
   const box=$('#toasts'),t={el,timer:0,life:o.undo?6500:3800};box.appendChild(el);TST.list.unshift(t);
   el.querySelector('.tst-x').addEventListener('click',()=>tDismiss(t));const a=el.querySelector('.tst-act');a&&a.addEventListener('click',()=>tDismiss(t));
   while(TST.list.length>3)tDismiss(TST.list[TST.list.length-1],true);
@@ -855,7 +944,7 @@ function toast(title,opt){const o=opt===true?{undo:true}:(opt||{}),kind=o.kind||
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='';tLayout()}));tTimer(t)}
 function modal(html){$('#mbox').innerHTML=html;const m=$('#modal');m.classList.add('open');m.setAttribute('aria-hidden','false');setTimeout(()=>{const f=$('#mbox [data-focus]')||$('#mbox .btn')||$('#mbox button');f&&f.focus({preventScroll:true})},60)}
 function closeModal(){const m=$('#modal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
-const mhead=(t,d)=>`<div class="mh"><h3>${t}</h3><button class="iconbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>${d?`<p class="mdesc">${d}</p>`:''}`;
+const mhead=(t,d)=>`<div class="mh"><h3>${t}</h3><button class="iconbtn" data-act="close" aria-label="${$t('Tutup')}">${ic('x')}</button></div>${d?`<p class="mdesc">${d}</p>`:''}`;
 function nextColor(){const used=new Set(S.people.map(p=>p.color));return COLORS.find(c=>!used.has(c))||COLORS[S.people.length%COLORS.length]}
 function addPeople(){
   const inp=$('#p-new'),names=inp.value.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,20);if(!names.length){inp.focus();return}
@@ -863,15 +952,15 @@ function addPeople(){
   if(wasEmpty){S.payer=S.people[0].id;S.items.forEach(it=>{if(!Object.keys(it.split).length)S.people.forEach(p=>it.split[p.id]=1)})}
   inp.value='';renderPeople();renderItems();renderPay();changed();play('plop');inp.focus();
 }
-function delPerson(id){pushUndo();const p=S.people.find(x=>x.id===id);S.people=S.people.filter(x=>x.id!==id);S.items.forEach(i=>delete i.split[id]);delete S.paid[id];if(S.payer===id)S.payer=S.people[0]?S.people[0].id:'';renderPeople();renderItems();renderPay();changed();play('crinkle');toast(`${(p&&p.name)||'Peserta'} dihapus`,true)}
+function delPerson(id){pushUndo();const p=S.people.find(x=>x.id===id);S.people=S.people.filter(x=>x.id!==id);S.items.forEach(i=>delete i.split[id]);delete S.paid[id];if(S.payer===id)S.payer=S.people[0]?S.people[0].id:'';renderPeople();renderItems();renderPay();changed();play('crinkle');toast($t('{name} dihapus',{name:(p&&p.name)||$t('Peserta')}),true)}
 function addItem(){const it={id:uid(),name:'',qty:1,price:0,split:Object.fromEntries(S.people.map(p=>[p.id,1])),porsi:false};S.items.push(it);renderItems();changed();play('plop');const el=$(`[data-f="name"][data-id="${it.id}"]`);if(el){el.focus();el.scrollIntoView({block:'center'})}}
 function setMode(k,v){const o=S[k];if(o.mode===v)return;const C=calc(S),amt=C[k];
   if(v==='rp')o.val=Math.round(amt);else{const base=k==='disc'?C.subtotal:k==='svc'?C.subtotal-C.disc:C.subtotal-C.disc+(S.tax.after?C.svc:0);o.val=base>0?Math.round(amt/base*10000)/100:0}
   o.mode=v;renderCharges();changed()}
 /* In-place confirmation, after beUI copy-button: the button itself turns into a drawn check */
 function confirmIn(btn,label){if(!btn)return;const old=btn.innerHTML;btn.classList.add('done');btn.innerHTML=ic('check')+label;clearTimeout(btn._t);btn._t=setTimeout(()=>{if(btn.isConnected){btn.classList.remove('done');btn.innerHTML=old}},1600)}
-function copy(text,btn){const ok=()=>{confirmIn(btn,'Disalin');play('glint')};try{navigator.clipboard.writeText(text).then(ok,()=>showText(text))}catch(e){showText(text)}}
-function showText(t){modal(mhead('Salin teks ini','Browser menolak salin otomatis. Tekan lama teksnya lalu salin.')+`<textarea class="ta" readonly>${esc(t)}</textarea>`);setTimeout(()=>{const a=$('#mbox textarea');a.focus();a.select()},80)}
+function copy(text,btn){const ok=()=>{confirmIn(btn,$t('Disalin'));play('glint')};try{navigator.clipboard.writeText(text).then(ok,()=>showText(text))}catch(e){showText(text)}}
+function showText(t){modal(mhead($t('Salin teks ini'),$t('Browser menolak salin otomatis. Tekan lama teksnya lalu salin.'))+`<textarea class="ta" readonly>${esc(t)}</textarea>`);setTimeout(()=>{const a=$('#mbox textarea');a.focus();a.select()},80)}
 
 async function histList(){
   if(STORE.db){try{const snap=await withTO(STORE.db.collection('data/users/'+STORE.uid).orderBy('savedAt','desc').limit(100).get(),10000);return {src:'akun',rows:snap.docs.map(d=>({id:d.id,...d.data()}))}}catch(e){}}
@@ -879,26 +968,26 @@ async function histList(){
 }
 async function save(){
   if(saving)return false;saving=true;updSave('saving');
-  const C=calc(S),rec={savedAt:Date.now(),title:S.title||'Tanpa judul',place:S.place||'',date:S.date||'',total:Math.round(C.total),n:S.people.length,bill:JSON.parse(JSON.stringify(S))};
+  const C=calc(S),rec={savedAt:Date.now(),title:S.title||$t('Tanpa judul'),place:S.place||'',date:S.date||'',total:Math.round(C.total),n:S.people.length,bill:JSON.parse(JSON.stringify(S))};
   let where='';
   if(STORE.db){try{await withTO(STORE.db.collection('data/users/'+STORE.uid).doc(S.id).set(rec),10000);where='akun'}catch(e){}}
   if(!where){const L=LS.get(HK,[]).filter(x=>x.id!==S.id);L.unshift({id:S.id,...rec});if(LS.set(HK,L.slice(0,60)))where='perangkat'}
   saving=false;
   if(!where){updSave('fail');play('buzz');return false}
-  dirty=false;savedOnce=true;play('landed');$('#b-save').title=where==='akun'?'Tersimpan di akun, bisa dibuka dari perangkat lain':'Tersimpan di browser ini';updSave();return true;
+  dirty=false;savedOnce=true;play('landed');$('#b-save').title=where==='akun'?$t('Tersimpan di akun, bisa dibuka dari perangkat lain'):$t('Tersimpan di browser ini');updSave();return true;
 }
 async function histDel(id){
   if(STORE.db){try{await withTO(STORE.db.collection('data/users/'+STORE.uid).doc(id).delete(),10000)}catch(e){}}
   LS.set(HK,LS.get(HK,[]).filter(x=>x.id!==id));
 }
 function renderHist(){const box=$('#h-list');if(!box)return;
-  box.innerHTML=HIST.map(h=>`<div class="hi"><div class="hm"><b>${esc(h.title||'Tanpa judul')}</b><small>${esc([h.place,dateTxt(h.date),(+h.n||0)+' orang'].filter(Boolean).join(' · '))}</small></div><span class="ht">${rp(+h.total||0)}</span><div class="hb"><button class="btn sm dark" data-act="hOpen" data-id="${esc(h.id)}">Buka</button><button class="btn sm" data-act="hDel" data-id="${esc(h.id)}">Hapus</button></div></div>`).join('')||'<p class="empty">Belum ada bill tersimpan. Tekan Simpan setelah selesai membagi.</p>'}
+  box.innerHTML=HIST.map(h=>`<div class="hi"><div class="hm"><b>${esc(h.title||$t('Tanpa judul'))}</b><small>${esc([h.place,dateTxt(h.date),$t('{n} orang',{n:+h.n||0})].filter(Boolean).join(' · '))}</small></div><span class="ht">${rp(+h.total||0)}</span><div class="hb"><button class="btn sm dark" data-act="hOpen" data-id="${esc(h.id)}">${$t('Buka')}</button><button class="btn sm" data-act="hDel" data-id="${esc(h.id)}">${$t('Hapus')}</button></div></div>`).join('')||`<p class="empty">${$t('Belum ada bill tersimpan. Tekan Simpan setelah selesai membagi.')}</p>`}
 async function openHistory(){
-  modal(mhead('Riwayat bill')+`<p class="mdesc" id="h-src"><span class="shim">Memuat riwayat</span></p><div id="h-list"></div>`);
-  const r=await histList();HIST=r.rows;const s=$('#h-src');if(s)s.textContent=r.src==='akun'?'Tersimpan di akun kamu, bisa dibuka dari perangkat lain.':'Tersimpan di browser ini saja.';renderHist();
+  modal(mhead($t('Riwayat bill'))+`<p class="mdesc" id="h-src"><span class="shim">${$t('Memuat riwayat')}</span></p><div id="h-list"></div>`);
+  const r=await histList();HIST=r.rows;const s=$('#h-src');if(s)s.textContent=r.src==='akun'?$t('Tersimpan di akun kamu, bisa dibuka dari perangkat lain.'):$t('Tersimpan di browser ini saja.');renderHist();
 }
-function openNew(){modal(mhead('Mulai bill baru?',dirty?'Bill sekarang belum disimpan ke riwayat.':'Bill sekarang tetap bisa dibuka dari Riwayat kalau sudah disimpan.')+`<div class="mcol">${dirty?`<button class="btn primary" data-act="saveNew">${ic('save')}Simpan dulu, lalu bill baru</button>`:''}<button class="btn" data-act="newSame">${ic('plus')}Bill baru, peserta sama</button><button class="btn" data-act="newEmpty">${ic('plus')}Bill baru, kosong</button></div>`)}
-function startNew(keep){pushUndo();play('whisk');S=fresh(keep);dirty=false;savedOnce=false;closeModal();renderAll();draft();toast('Bill baru siap',true)}
+function openNew(){modal(mhead($t('Mulai bill baru?'),dirty?$t('Bill sekarang belum disimpan ke riwayat.'):$t('Bill sekarang tetap bisa dibuka dari Riwayat kalau sudah disimpan.'))+`<div class="mcol">${dirty?`<button class="btn primary" data-act="saveNew">${ic('save')}${$t('Simpan dulu, lalu bill baru')}</button>`:''}<button class="btn" data-act="newSame">${ic('plus')}${$t('Bill baru, peserta sama')}</button><button class="btn" data-act="newEmpty">${ic('plus')}${$t('Bill baru, kosong')}</button></div>`)}
+function startNew(keep){pushUndo();play('whisk');S=fresh(keep);dirty=false;savedOnce=false;closeModal();renderAll();draft();toast($t('Bill baru siap'),true)}
 
 const PROMPT=`Kamu membaca foto struk restoran atau belanja di Indonesia. Balas HANYA dengan JSON valid, tanpa teks lain, berbentuk:
 {"place":"","date":"YYYY-MM-DD","items":[{"name":"","qty":1,"price":0}],"discount":0,"service":0,"tax":0,"fees":[{"name":"","amount":0}],"total":0}
@@ -907,7 +996,7 @@ function numOf(x){if(typeof x==='number')return isFinite(x)?Math.max(0,Math.roun
 function cleanScan(v){if(!v||typeof v!=='object')return null;
   const items=(Array.isArray(v.items)?v.items:[]).map(i=>({name:String((i&&i.name)||'').trim().slice(0,80),qty:Math.max(1,Math.round(+(i&&i.qty)||1)),price:numOf(i&&i.price)})).filter(i=>i.name||i.price).slice(0,80);
   return {place:String(v.place||'').slice(0,80),date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:'',items,discount:numOf(v.discount),service:numOf(v.service),tax:numOf(v.tax),
-    fees:(Array.isArray(v.fees)?v.fees:[]).map(f=>({name:String((f&&f.name)||'Biaya lain').slice(0,40),amount:numOf(f&&f.amount)})).filter(f=>f.amount).slice(0,10),total:numOf(v.total)}}
+    fees:(Array.isArray(v.fees)?v.fees:[]).map(f=>({name:String((f&&f.name)||$t('Biaya lain')).slice(0,40),amount:numOf(f&&f.amount)})).filter(f=>f.amount).slice(0,10),total:numOf(v.total)}}
 function parseJSON(t){const m=String(t||'').match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null}catch(e){return null}}
 function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>res(b||file),'image/jpeg',.86)};
@@ -922,41 +1011,41 @@ async function ask(blob){const s=STORE.sample,opts={images:[blob],modelTier:'def
 let CAPS_SCAN=null,CAPS_SCAN_DONE=false;const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const AI_URL='https://claude.ai/artifact/D4HijvH7gXjy75kdVefNQf';
 async function openScan(){
-  if(IN_CLAUDE&&!CAPS_SCAN_DONE&&CAPS_SCAN){modal(mhead('Scan foto struk')+'<p class="mdesc"><span class="shim">Menyiapkan scan AI</span></p>');
+  if(IN_CLAUDE&&!CAPS_SCAN_DONE&&CAPS_SCAN){modal(mhead($t('Scan foto struk'))+`<p class="mdesc"><span class="shim">${$t('Menyiapkan scan AI')}</span></p>`);
     await Promise.race([CAPS_SCAN,new Promise(r=>setTimeout(r,10000))]);if(!$('#modal').classList.contains('open'))return}
   const ai=!!(STORE.sample&&STORE.img);
-  const desc=ai?'Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.'
-    :'Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.';
-  const note=ai?'':IN_CLAUDE?'<p class="mdesc" style="margin:12px 0 0">AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.</p>'
-    :`<p class="mdesc" style="margin:12px 0 0">Mau hasil lebih akurat? Buka <a href="${AI_URL}" target="_blank" rel="noopener" style="color:var(--accent)">versi Claude</a> untuk scan dengan AI.</p>`;
-  modal(mhead('Scan foto struk',desc)+`<label class="drop" id="drop" data-focus>${ic('upload')}<input type="file" id="scan-file" accept="image/*" aria-label="Pilih foto struk"><b>Pilih atau foto struk</b><small>atau seret gambar ke sini · JPG, PNG, HEIC</small></label>${note}<div id="scan-out"></div>`);
+  const desc=ai?$t('Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.')
+    :$t('Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.');
+  const note=ai?'':IN_CLAUDE?`<p class="mdesc" style="margin:12px 0 0">${$t('AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.')}</p>`
+    :`<p class="mdesc" style="margin:12px 0 0">${$t('Mau hasil lebih akurat? Buka {link} untuk scan dengan AI.',{link:`<a href="${AI_URL}" target="_blank" rel="noopener" style="color:var(--accent)">${$t('versi Claude')}</a>`})}</p>`;
+  modal(mhead($t('Scan foto struk'),desc)+`<label class="drop" id="drop" data-focus>${ic('upload')}<input type="file" id="scan-file" accept="image/*" aria-label="${$t('Pilih foto struk')}"><b>${$t('Pilih atau foto struk')}</b><small>${$t('atau seret gambar ke sini · JPG, PNG, HEIC')}</small></label>${note}<div id="scan-out"></div>`);
 }
 async function doScan(file){
-  if(scanBusy||!file)return;if(!/^image\//.test(file.type)&&!/\.(heic|heif)$/i.test(file.name||'')){toast('File harus berupa gambar',{kind:'error'});return}
+  if(scanBusy||!file)return;if(!/^image\//.test(file.type)&&!/\.(heic|heif)$/i.test(file.name||'')){toast($t('File harus berupa gambar'),{kind:'error'});return}
   const out=$('#scan-out');if(!out)return;scanBusy=true;SCAN=null;const url=URL.createObjectURL(file);
-  const status=(t,sub)=>{const o=$('#scan-out');if(o)o.innerHTML=`<div class="scanning"><div class="shot"><img alt="Foto struk" src="${url}"></div><div><div class="shim">${esc(t)}</div><div style="color:var(--text-muted);font-size:13px;margin-top:4px">${esc(sub)}</div></div></div>`};
+  const status=(t,sub)=>{const o=$('#scan-out');if(o)o.innerHTML=`<div class="scanning"><div class="shot"><img alt="${$t('Foto struk')}" src="${url}"></div><div><div class="shim">${esc(t)}</div><div style="color:var(--text-muted);font-size:13px;margin-top:4px">${esc(sub)}</div></div></div>`};
   let ocrUsed=false;
   try{let r=null;
-    if(STORE.sample&&STORE.img){status('Membaca struk dengan AI','Biasanya 5 sampai 15 detik.');
+    if(STORE.sample&&STORE.img){status($t('Membaca struk dengan AI'),$t('Biasanya 5 sampai 15 detik.'));
       try{r=cleanScan(await ask(await shrink(file)))}catch(e){if(!(e&&e.code==='not_granted'))throw e}}
-    if(!r){ocrUsed=true;status('Membaca teks struk','Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.');
-      const text=await ocrRead(file,pc=>status('Membaca teks struk',Math.round(pc*100)+'%'));r=cleanScan(parseReceipt(text))}
-    if(!r||!r.items.length)throw{message:'Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.'};
+    if(!r){ocrUsed=true;status($t('Membaca teks struk'),$t('Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.'));
+      const text=await ocrRead(file,pc=>status($t('Membaca teks struk'),Math.round(pc*100)+'%'));r=cleanScan(parseReceipt(text))}
+    if(!r||!r.items.length)throw{message:$t('Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.')};
     SCAN=r;play('landed');const o=$('#scan-out');if(o)o.innerHTML=scanPreview(r,ocrUsed);
-  }catch(e){const m=e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':(e&&e.message)||'Gagal membaca struk.';play('buzz');const o=$('#scan-out');if(o)o.innerHTML=`<p class="err">${esc(m)}</p>`}
+  }catch(e){const m=e&&e.code==='rate_limited'?$t('Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.'):(e&&e.message)||$t('Gagal membaca struk.');play('buzz');const o=$('#scan-out');if(o)o.innerHTML=`<p class="err">${esc(m)}</p>`}
   finally{scanBusy=false;setTimeout(()=>URL.revokeObjectURL(url),60000)}
 }
 /* OCR on the device: Tesseract.js, loaded only when a receipt is first scanned */
 let TESS=null;
 function loadTess(){return TESS||(TESS=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');
-  sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('Pembaca teks gagal dimuat.'));
-  sc.onerror=()=>{TESS=null;rej(new Error('Pembaca teks gagal dimuat. Cek koneksi internet lalu coba lagi.'))};document.head.appendChild(sc)}))}
+  sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error($t('Pembaca teks gagal dimuat.')));
+  sc.onerror=()=>{TESS=null;rej(new Error($t('Pembaca teks gagal dimuat. Cek koneksi internet lalu coba lagi.')))};document.head.appendChild(sc)}))}
 function ocrCanvas(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;
     const x=c.getContext('2d');x.drawImage(img,0,0,w,h);try{const d=x.getImageData(0,0,w,h),q=d.data;for(let i=0;i<q.length;i+=4){let g=.299*q[i]+.587*q[i+1]+.114*q[i+2];g=clamp((g-128)*1.35+128,0,255);q[i]=q[i+1]=q[i+2]=g}x.putImageData(d,0,0)}catch(e){}
-    URL.revokeObjectURL(u);res(c)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.'))};img.src=u})}
+    URL.revokeObjectURL(u);res(c)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error($t('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.')))};img.src=u})}
 async function ocrRead(file,onProg){const T=await loadTess(),c=await ocrCanvas(file);let w;
-  try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.')}
+  try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error($t('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.'))}
   try{const{data}=await w.recognize(c);return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
 /* Receipt text into items and charges. Amounts are grouped thousands (35.000, 35,000) or 3+ digits;
    a line with two amounts is unit price then line total; a bare qty sits at the start or just before the amount. */
@@ -980,7 +1069,7 @@ function parseReceipt(text){
     if(/pajak|\btax\b|pb\s?1|\bppn\b|pbjt|\bvat\b/i.test(low)){tax+=last;pending='';continue}
     if(IGN.test(low)){pending='';continue}
     const rest=ln.replace(AMT,' ').replace(/\s+/g,' ').trim();
-    if(/ongkir|ongkos|delivery|pengiriman|biaya|packag|kemasan|\badmin\b|pembulatan|rounding|\btip\b/i.test(low)){fees.push({name:tc(rest.replace(/[:=]/g,' ').trim()||'Biaya lain').slice(0,40),amount:last});pending='';continue}
+    if(/ongkir|ongkos|delivery|pengiriman|biaya|packag|kemasan|\badmin\b|pembulatan|rounding|\btip\b/i.test(low)){fees.push({name:tc(rest.replace(/[:=]/g,' ').trim()||$t('Biaya lain')).slice(0,40),amount:last});pending='';continue}
     let qty=0,price=last;const q=rest.match(/^(\d{1,3})\s*(?:x|×|pcs|@)?\s+/i)||rest.match(/\s(\d{1,3})\s*(?:x|×|pcs|@)?\s*$/i);if(q)qty=+q[1];
     if(am.length>=2){const unit=am[am.length-2],k=last/unit;if(Math.abs(k-Math.round(k))<.01&&Math.round(k)>=1){qty=Math.round(k);price=unit}else{qty=qty||1;price=last/qty}}else{qty=qty||1;price=last/qty}
     let name=rest.replace(/^(\d{1,3})\s*(?:x|×|pcs|@)?\s+/i,' ').replace(/\s(\d{1,3})\s*(?:x|×|pcs|@)?\s*$/i,' ').replace(/(^|\s)(x|×|@|rp\.?|=|:|-)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
@@ -991,12 +1080,12 @@ function parseReceipt(text){
 }
 function scanPreview(r,ocrUsed){
   const sub=r.items.reduce((a,i)=>a+i.qty*i.price,0),ct=sub-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
-  const ex=[['Subtotal',sub],['Diskon',-r.discount],['Service',r.service],['Pajak',r.tax],...r.fees.map(f=>[f.name,f.amount])].filter(([,v])=>v);
-  return `<div class="spv"><p><b style="font-weight:500">${esc(r.place||'Struk')}</b><span style="color:var(--text-muted)">${r.date?' · '+esc(dateTxt(r.date)):''} · ${r.items.length} item terbaca${ocrUsed?' · dibaca di perangkat, cek lagi':''}</span></p>
+  const ex=[['Subtotal',sub],[$t('Diskon'),-r.discount],['Service',r.service],[$t('Pajak'),r.tax],...r.fees.map(f=>[f.name,f.amount])].filter(([,v])=>v);
+  return `<div class="spv"><p><b style="font-weight:500">${esc(r.place||$t('Struk'))}</b><span style="color:var(--text-muted)">${r.date?' · '+esc(dateTxt(r.date)):''} · ${$t('{n} item terbaca',{n:r.items.length})}${ocrUsed?$t(' · dibaca di perangkat, cek lagi'):''}</span></p>
   <div class="spl">${r.items.map(i=>`<div class="rl"><span>${i.qty} × ${esc(i.name||'Item')}</span><span>${fmt(i.qty*i.price)}</span></div>`).join('')}</div>
-  <div class="spl">${ex.map(([n,v])=>`<div class="rl"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('')}<div class="rl t"><span>Total hitung</span><span>${fmt(ct)}</span></div>${r.total?`<div class="rl"><span>Total di struk</span><span>${fmt(r.total)}</span></div>`:''}</div>
-  ${r.total&&Math.abs(r.total-ct)>=1?`<p class="err">Selisih ${rp(r.total-ct)} dengan struk. Cek lagi angkanya setelah dipakai.</p>`:r.total?'<p class="okm">Cocok dengan total di struk.</p>':''}
-  <div class="mrow"><button class="btn primary" data-act="apply" data-v="replace">Pakai, ganti isi bill</button><button class="btn" data-act="apply" data-v="add">Tambahkan ke pesanan</button></div></div>`;
+  <div class="spl">${ex.map(([n,v])=>`<div class="rl"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('')}<div class="rl t"><span>${$t('Total hitung')}</span><span>${fmt(ct)}</span></div>${r.total?`<div class="rl"><span>${$t('Total di struk')}</span><span>${fmt(r.total)}</span></div>`:''}</div>
+  ${r.total&&Math.abs(r.total-ct)>=1?`<p class="err">${$t('Selisih {d} dengan struk. Cek lagi angkanya setelah dipakai.',{d:rp(r.total-ct)})}</p>`:r.total?`<p class="okm">${$t('Cocok dengan total di struk.')}</p>`:''}
+  <div class="mrow"><button class="btn primary" data-act="apply" data-v="replace">${$t('Pakai, ganti isi bill')}</button><button class="btn" data-act="apply" data-v="add">${$t('Tambahkan ke pesanan')}</button></div></div>`;
 }
 function applyScan(mode){const r=SCAN;if(!r)return;pushUndo();
   const all=Object.fromEntries(S.people.map(p=>[p.id,1])),items=r.items.map(i=>({id:uid(),name:i.name,qty:i.qty,price:i.price,split:{...all},porsi:false}));
@@ -1004,7 +1093,7 @@ function applyScan(mode){const r=SCAN;if(!r)return;pushUndo();
     S.disc=r.discount?{mode:'rp',val:r.discount,cap:0}:{mode:'pct',val:0,cap:0};S.svc=r.service?{mode:'rp',val:r.service}:{mode:'pct',val:0};
     S.tax={mode:r.tax?'rp':'pct',val:r.tax||0,after:S.tax.after};S.fees=r.fees.map(f=>({id:uid(),name:f.name,amount:f.amount,mode:'rata'}));S.check=r.total||0}
   else S.items.push(...items);
-  SCAN=null;closeModal();renderAll();changed();play('plop');toast(`${items.length} item masuk dari struk`,{undo:true,kind:'success',body:'Tandai siapa makan apa'});
+  SCAN=null;closeModal();renderAll();changed();play('plop');toast($t('{n} item masuk dari struk',{n:items.length}),{undo:true,kind:'success',body:$t('Tandai siapa makan apa')});
 }
 
 async function initCaps(){
@@ -1069,20 +1158,21 @@ document.addEventListener('click',e=>{
     case 'pikPorsi':if(it){it.porsi=!it.porsi;if(!it.porsi)Object.keys(it.split).forEach(k=>{if(it.split[k]>0)it.split[k]=1});play('latch',{volume:.45});b.setAttribute('aria-checked',String(it.porsi));
       const list=$(`.pik[data-pik="${it.id}"] .pik-list`);if(list)list.innerHTML=S.people.map((p,i)=>rowHTML(it,p,i)).join('');syncPill(it);changed()}break;
     case 'tkPrev':case 'tkNext':{const t=$('#slips'),w=($('.tk',t)||{}).offsetWidth||280;t.scrollBy({left:(a==='tkNext'?1:-1)*(w+16),behavior:STILL?'auto':'smooth'});break}
-    case 'delItem':pushUndo();S.items=S.items.filter(x=>x.id!==id);renderItems();changed();play('crinkle');toast('Item dihapus',true);break;
+    case 'delItem':pushUndo();S.items=S.items.filter(x=>x.id!==id);renderItems();changed();play('crinkle');toast($t('Item dihapus'),true);break;
     case 'chip':if(it){const on=!it.split[pid];if(on)it.split[pid]=1;else delete it.split[pid];play(on?'glint':'hush',{volume:on?.8:1});renderItems();changed()}break;
     case 'step':if(it){const d=+b.dataset.d,w=Math.max(0,(it.split[pid]||0)+d);if(w)it.split[pid]=w;else delete it.split[pid];play(w?'tick':'hush',{pitch:d>0?1.12:.9,volume:.6});JUST={id:it.id,p:pid,dir:d>0?'up':'down'};renderItems();changed();const f=$(`.stp[data-i="${it.id}"][data-p="${pid}"] button[data-d="${d}"]`);f&&f.focus()}break;
     case 'all':if(it){const on=S.people.length>0&&S.people.every(p=>it.split[p.id]>0);it.split=on?{}:Object.fromEntries(S.people.map(p=>[p.id,1]));renderItems();changed()}break;
     case 'porsi':if(it){it.porsi=!it.porsi;play('latch',{volume:.45});renderItems();changed()}break;
-    case 'addFee':{const f={id:uid(),name:b.dataset.v||'',amount:0,mode:'rata'};S.fees.push(f);renderFees();changed();const el=$(`[data-ff="${f.name?'amount':'name'}"][data-id="${f.id}"]`);el&&el.focus();break}
+    case 'addFee':{const f={id:uid(),name:b.dataset.v?$t(b.dataset.v):'',amount:0,mode:'rata'};S.fees.push(f);renderFees();changed();const el=$(`[data-ff="${f.name?'amount':'name'}"][data-id="${f.id}"]`);el&&el.focus();break}
     case 'feeMode':{const f=S.fees.find(x=>x.id===id);if(f&&f.mode!==b.dataset.v){f.mode=b.dataset.v;press(`[data-act="feeMode"][data-id="${id}"]`,x=>x.dataset.v===f.mode);placeSegs();changed()}break}
-    case 'delFee':pushUndo();S.fees=S.fees.filter(x=>x.id!==id);renderFees();changed();play('crinkle');toast('Biaya dihapus',true);break;
+    case 'delFee':pushUndo();S.fees=S.fees.filter(x=>x.id!==id);renderFees();changed();play('crinkle');toast($t('Biaya dihapus'),true);break;
     case 'mode':setMode(b.dataset.k,b.dataset.v);play('latch',{volume:.45});break;
     case 'svcPre':S.svc={mode:'pct',val:+b.dataset.v};renderCharges();changed();break;
     case 'taxPre':S.tax.mode='pct';S.tax.val=+b.dataset.v;renderCharges();changed();break;
     case 'round':S.round=+b.dataset.v;renderPay();changed();play('latch',{volume:.45});break;
     case 'paid':{const was=!!S.paid[pid];if(was)delete S.paid[pid];else S.paid[pid]=true;JUSTPAID=new Map([[pid,{from:was?1:0,to:was?0:1}]]);play(was?'sigh':'paid');changed();
-      const nb=$(`.ckr[data-p="${pid}"]`);nb&&nb.focus({preventScroll:true});if(!was&&allPaid())setTimeout(()=>{play('till');toast('Semua sudah lunas',{kind:'success'})},280);break}
+      const nb=$(`.ckr[data-p="${pid}"]`);nb&&nb.focus({preventScroll:true});if(!was&&allPaid())setTimeout(()=>{play('till');toast($t('Semua sudah lunas'),{kind:'success'})},280);break}
+    case 'lang':setLang(b.dataset.v);break;
     case 'sound':soundOn=!soundOn;LS.set('sbymd-sound',soundOn);renderSound();if(soundOn)play('glint');break;
     case 'copyAll':copy(waText(calc(S)),b);break;
     case 'copyOne':copy(personText(pid,calc(S)),b);break;
@@ -1098,8 +1188,8 @@ document.addEventListener('click',e=>{
     case 'apply':applyScan(b.dataset.v);break;
     case 'toR':$('#struk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break;
     case 'hOpen':{const h=HIST.find(x=>x.id===id);let s=null;try{s=h&&norm(JSON.parse(JSON.stringify(h.bill)))}catch(err){}
-      if(!s){toast('Bill ini tidak bisa dibuka',{kind:'error'});break}pushUndo();S=s;dirty=false;savedOnce=true;closeModal();renderAll();draft();toast('Bill dibuka',true);break}
-    case 'hDel':if(!b.dataset.armed){b.dataset.armed='1';b.classList.add('bad');b.textContent='Yakin hapus?';break}
+      if(!s){toast($t('Bill ini tidak bisa dibuka'),{kind:'error'});break}pushUndo();S=s;dirty=false;savedOnce=true;closeModal();renderAll();draft();toast($t('Bill dibuka'),true);break}
+    case 'hDel':if(!b.dataset.armed){b.dataset.armed='1';b.classList.add('bad');b.textContent=$t('Yakin hapus?');break}
       histDel(id).then(()=>{HIST=HIST.filter(x=>x.id!==id);renderHist()});break;
   }
 });
@@ -1133,9 +1223,19 @@ document.addEventListener('keydown',e=>{const t=e.target;
   tb.addEventListener('pointerover',openT);tb.addEventListener('pointerout',e=>{if(!tb.contains(e.relatedTarget))closeT()});
   tb.addEventListener('focusin',openT);tb.addEventListener('focusout',e=>{if(!tb.contains(e.relatedTarget))closeT()})}
 
+function applyStatic(){document.documentElement.lang=LANG;
+  $$('[data-i18n]').forEach(el=>{if(!el.dataset.i18n)el.dataset.i18n=el.textContent.trim();el.textContent=$t(el.dataset.i18n)});
+  $$('[data-i18n-ph]').forEach(el=>{el.placeholder=$t(el.dataset.i18nPh)});
+  $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',$t(el.dataset.i18nAria)));
+  press('[data-act="lang"]',b=>b.dataset.v===LANG);const sd=$('.sld-done');if(sd)sd.innerHTML=ic('check')+$t('Semua lunas');placeSegs()}
+function setLang(v){if((v!=='id'&&v!=='en')||v===LANG)return;LANG=v;LS.set('sbymd-lang',v);nf=new Intl.NumberFormat(v==='en'?'en-US':'id-ID');
+  closePik();closeModal();applyStatic();const tot=calc(S).total;
+  ODO.total=new Odo($('#r-total'),{prefix:'Rp ',places:10,value:tot});ODO.m=new Odo($('#m-total'),{prefix:'Rp ',places:10,value:tot});
+  renderAll();renderSound();play('latch',{volume:.45})}
 function boot(data){
   $$('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterbegin',ic(el.dataset.ic)));
-  $('.sld-arrow').innerHTML=ic('arrow');$('.sld-done').innerHTML=ic('check')+'Semua lunas';renderSound();
+  $('.sld-arrow').innerHTML=ic('arrow');$('.sld-done').innerHTML=ic('check')+$t('Semua lunas');renderSound();
+  applyStatic();
   ODO.total=new Odo($('#r-total'),{prefix:'Rp ',places:10});ODO.m=new Odo($('#m-total'),{prefix:'Rp ',places:10});
   S=norm(data&&data.S)||norm(LS.get(DK,null))||sample();
   renderAll();

@@ -13,7 +13,9 @@ App bagi tagihan dalam satu halaman. Isi siapa saja yang ikut, tandai siapa maka
 - **Tiket per orang**: rincian bagian tiap orang yang bisa disalin jadi pesan WhatsApp.
 - **Scan foto struk**: AI membaca menu, qty, harga, diskon, service, pajak dan total. Aktif saat app dibuka sebagai artifact di Claude.
 - **Riwayat**: simpan dan buka lagi bill lama (di akun Claude saat dibuka di Claude, atau di browser).
-- Satu jenis huruf (Geist) di seluruh app, suara interaksi yang bisa dimatikan, mode gelap, dan tampilan HP.
+- **Bahasa ID / EN**: semua teks, pesan WhatsApp, format angka dan tanggal ikut bahasa yang dipilih, dan pilihan tersimpan di browser.
+- **Suara**: efek bunyi saat ditandai lunas, mesin kasir saat semua lunas, dan tick saat jumlah atau porsi berubah. Tombol Suara menyalakan atau mematikannya.
+- Satu jenis huruf (Geist) di seluruh app, mode gelap, dan tampilan HP.
 
 ## Cara pakai
 

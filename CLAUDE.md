@@ -16,3 +16,4 @@ Pemilik repo (Yan, akun GitHub `Malegiw`) ingin setiap perubahan app langsung di
 - Catatan lisensi MIT Bencho di akhir script `index.html` dan di `THIRD_PARTY.md` tidak boleh hilang.
 - Desain mengikuti aturan Arc: permukaan netral, berat huruf 400 dan 500, tanpa huruf kapital semua, tanpa em dash, warna aksen hanya untuk aksi utama dan progress.
 - Scan struk dan riwayat di akun hanya jalan di artifact Claude; di Pages harus tetap berfungsi tanpa keduanya.
+- App dua bahasa (ID dan EN). Teks bahasa Indonesia adalah kunci: setiap teks baru yang tampil ke user dibungkus `$t('...')` (atau `data-i18n` di HTML) dan terjemahannya ditambahkan ke objek `EN`. Angka dan tanggal mengikuti bahasa (id-ID atau en-US/en-GB).
