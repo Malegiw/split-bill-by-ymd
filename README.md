@@ -11,7 +11,7 @@ App bagi tagihan dalam satu halaman. Isi siapa saja yang ikut, tandai siapa maka
 - **Pembayaran**: pilih siapa yang talangin, rekening tujuan, pembulatan ke atas per orang (100, 500, 1.000), dan cek selisih dengan total di struk.
 - **Struk live**: total bergulir, bar pembagian per orang, checklist siapa yang sudah transfer, dan geser untuk menandai semua lunas.
 - **Tiket per orang**: rincian bagian tiap orang yang bisa disalin jadi pesan WhatsApp.
-- **Scan foto struk**: AI membaca menu, qty, harga, diskon, service, pajak dan total. Aktif saat app dibuka sebagai artifact di Claude.
+- **Scan foto struk**: struk dicari, diluruskan dan dipotong dari foto dulu (struk panjang dibagi beberapa potongan supaya tetap tajam), lalu dibaca AI. Angka dicek silang: jumlah item dengan subtotal, rincian dengan total, tunai dikurangi kembalian.
 - **Riwayat**: simpan dan buka lagi bill lama (di akun Claude saat dibuka di Claude, atau di browser).
 - **Bahasa ID / EN**: semua teks, pesan WhatsApp, format angka dan tanggal ikut bahasa yang dipilih, dan pilihan tersimpan di browser.
 - **Suara**: efek bunyi saat ditandai lunas, mesin kasir saat semua lunas, dan tick saat jumlah atau porsi berubah. Tombol Suara menyalakan atau mematikannya.
@@ -25,7 +25,7 @@ App bagi tagihan dalam satu halaman. Isi siapa saja yang ikut, tandai siapa maka
 | GitHub Pages (setelah diaktifkan) | https://malegiw.github.io/split-bill-by-ymd/ |
 | Lokal | buka `index.html` di browser |
 
-Di GitHub Pages dan lokal, semua fitur jalan kecuali scan AI. Riwayat tersimpan di browser.
+Di GitHub Pages dan lokal, scan memakai AI Claude kalau kamu menyimpan kunci API sendiri (dikirim langsung dari browser ke api.anthropic.com, biaya masuk ke akun API kamu). Tanpa kunci, struk dibaca di perangkat dengan Tesseract.js. Riwayat tersimpan di browser.
 
 ## Struktur
 

@@ -335,6 +335,10 @@ button.ckr{cursor:pointer}
 .spl .t{font-weight:500}
 .err{color:var(--danger);font-size:14px;margin:12px 0 0}
 .okm{color:var(--success);font-size:14px;margin:12px 0 0}
+.byok{margin-top:14px;border-top:1px solid var(--border);padding-top:6px}
+.byok summary{justify-content:space-between;color:var(--foreground)}
+.krow{display:flex;gap:8px}.krow .in{flex:1;min-width:0}
+.kchk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--text-secondary);cursor:pointer}.kchk input{width:16px;height:16px;accent-color:var(--foreground);margin:0}
 .hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border-subtle)}
 .hi:last-child{border-bottom:0}
 .hm b{font-weight:500}.hm small{display:block;color:var(--text-muted);font-size:13px}
@@ -580,9 +584,19 @@ const EN={
 'Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.':'Use a straight, bright, uncropped photo. AI reads items, quantities, prices, discount, service, tax and total.',
 'Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.':'The receipt text is read on this device. Check the result, especially item names. Use a straight, bright, uncropped photo.',
 'AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.':'AI is not allowed in this view, so the on-device text reader is used.',
-'Mau hasil lebih akurat? Buka {link} untuk scan dengan AI.':'Want a more accurate result? Open {link} to scan with AI.','versi Claude':'the Claude version',
+'versi Claude':'the Claude version',
 'Pilih atau foto struk':'Choose or take a receipt photo','atau seret gambar ke sini · JPG, PNG, HEIC':'or drop an image here · JPG, PNG, HEIC','Pilih foto struk':'Choose a receipt photo','Foto struk':'Receipt photo',
-'File harus berupa gambar':'The file must be an image','Membaca struk dengan AI':'Reading the receipt with AI','Biasanya 5 sampai 15 detik.':'Usually 5 to 15 seconds.',
+'File harus berupa gambar':'The file must be an image','Membaca struk dengan AI':'Reading the receipt with AI','Biasanya 15 sampai 60 detik.':'Usually 15 to 60 seconds.',
+'Menyiapkan foto':'Preparing the photo','Mencari struk dan meluruskan foto.':'Finding the receipt and straightening the photo.',
+'Jawaban AI tidak terbaca. Coba lagi.':'The AI answer could not be read. Try again.','Tidak bisa menghubungi API Claude. Cek koneksi internet.':'Cannot reach the Claude API. Check your connection.',
+'Kunci API ditolak. Cek lagi kuncinya.':'The API key was rejected. Check the key.','Saldo API habis. Isi ulang di console.anthropic.com.':'Your API credit has run out. Top up at console.anthropic.com.',
+'Server AI sedang sibuk. Coba lagi sebentar.':'The AI server is busy. Try again shortly.',
+'Kunci tersimpan ({k}). Scan dibaca AI Claude dan biayanya masuk ke akun API kamu.':'Key saved ({k}). Receipts are read by Claude and billed to your API account.','Hapus kunci':'Remove key',
+'Kunci disimpan di browser ini saja dan hanya dikirim ke api.anthropic.com. Biaya pemakaian masuk ke akun API kamu. Buat kunci di console.anthropic.com.':'The key stays in this browser and is only sent to api.anthropic.com. Usage is billed to your API account. Create a key at console.anthropic.com.',
+'Kunci API Anthropic':'Anthropic API key','Ingat di browser ini':'Remember in this browser',
+'Scan pakai AI Claude dengan kunci API sendiri':'Scan with Claude AI using your own API key','Tanpa kunci? Buka {link} untuk scan dengan AI.':'No key? Open {link} to scan with AI.',
+'Kunci API harus diawali sk-ant-':'The API key must start with sk-ant-','Kunci tersimpan':'Key saved','Kunci dihapus dari browser ini':'Key removed from this browser',
+'Jumlah harga item beda {d} dari subtotal di struk ({s}). Cek item yang terlewat atau salah baca.':'Item prices differ by {d} from the receipt subtotal ({s}). Check for missed or misread items.',
 'Membaca teks struk':'Reading receipt text','Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.':'The first time, the text reader downloads about 5 MB.',
 'Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.':'No items were found. Try a closer, straighter, brighter photo.',
 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':'Too many requests. Wait a moment and try again.','Gagal membaca struk.':'Could not read the receipt.',
@@ -989,47 +1003,186 @@ async function openHistory(){
 function openNew(){modal(mhead($t('Mulai bill baru?'),dirty?$t('Bill sekarang belum disimpan ke riwayat.'):$t('Bill sekarang tetap bisa dibuka dari Riwayat kalau sudah disimpan.'))+`<div class="mcol">${dirty?`<button class="btn primary" data-act="saveNew">${ic('save')}${$t('Simpan dulu, lalu bill baru')}</button>`:''}<button class="btn" data-act="newSame">${ic('plus')}${$t('Bill baru, peserta sama')}</button><button class="btn" data-act="newEmpty">${ic('plus')}${$t('Bill baru, kosong')}</button></div>`)}
 function startNew(keep){pushUndo();play('whisk');S=fresh(keep);dirty=false;savedOnce=false;closeModal();renderAll();draft();toast($t('Bill baru siap'),true)}
 
-const PROMPT=`Kamu membaca foto struk restoran atau belanja di Indonesia. Balas HANYA dengan JSON valid, tanpa teks lain, berbentuk:
-{"place":"","date":"YYYY-MM-DD","items":[{"name":"","qty":1,"price":0}],"discount":0,"service":0,"tax":0,"fees":[{"name":"","amount":0}],"total":0}
-Aturan: semua angka dalam rupiah sebagai bilangan bulat tanpa titik atau koma ribuan. price adalah harga SATUAN; jika struk hanya menulis total baris, price = total baris dibagi qty. discount = jumlah semua potongan/promo (positif). service = nominal service charge. tax = nominal pajak (PB1, PBJT, PPN). fees = biaya lain seperti ongkir, biaya aplikasi, kemasan, pembulatan. total = grand total yang tertulis. Jangan masukkan baris subtotal, pajak, service, diskon, total, tunai, atau kembalian ke items. Pakai 0 atau "" bila tidak ada. date kosong bila tidak terbaca.`;
-function numOf(x){if(typeof x==='number')return isFinite(x)?Math.max(0,Math.round(x)):0;const s=String(x??'').replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?Math.max(0,Math.round(n)):0}
+/* ── Scan struk ──
+   The photo is prepared on the device first: the receipt is found against the background, levelled and cut out,
+   and a long receipt is cut into overlapping pieces. Claude shrinks every image to about 1.2 megapixels, so one
+   whole phone photo of a long receipt arrives with text only a few pixels tall; pieces keep it sharp.
+   The reader returns each line with qty, unit price and line total plus the printed subtotal, and the numbers
+   are checked against each other (lines against subtotal, charges against total, cash minus change) before
+   they are shown. */
+const PROMPT=`Kamu membaca foto struk dari Indonesia (restoran, kafe, minimarket, ojek online). Salin angka PERSIS seperti tercetak; jangan menebak atau membulatkan.
+Balas HANYA dengan JSON valid, tanpa teks lain:
+{"place":"","date":"YYYY-MM-DD","items":[{"name":"","qty":1,"unit_price":0,"line_total":0}],"subtotal":0,"discount":0,"service":0,"tax":0,"fees":[{"name":"","amount":0}],"total":0,"paid":0,"change":0}
+Aturan:
+- Angka rupiah ditulis sebagai bilangan bulat tanpa pemisah. Di struk Indonesia titik adalah pemisah ribuan: 35.000 = 35000, 1.250.000 = 1250000. Abaikan ",00" atau ",-" di belakang angka.
+- items: satu entri untuk setiap baris barang yang punya harga, urut dari atas. Kalau nama barang dan qty/harganya tercetak di dua baris, gabungkan jadi satu entri. Tambahan, topping atau modifier yang punya harga sendiri jadi entri sendiri; yang harganya 0 dilewati.
+- qty = jumlah barang, bilangan bulat. Barang timbangan (misal 0,5 kg): qty 1 dan line_total = harga baris.
+- unit_price = harga satuan bila tercetak, kalau tidak 0. line_total = harga di kolom kanan baris itu. Kalau hanya ada satu harga, isi line_total.
+- Potongan per barang (baris minus di bawah barang) dijumlahkan ke discount, bukan jadi item. Kalau ada baris "total diskon" yang merangkum potongan, jangan dihitung dua kali.
+- subtotal = subtotal tercetak sebelum diskon, service dan pajak (0 bila tidak ada).
+- discount = jumlah semua potongan, promo dan voucher sebagai angka positif. service = service charge. tax = pajak yang ditambahkan (PB1, PBJT, PPN, pajak restoran); pajak yang sudah termasuk harga (incl, termasuk, DPP) jangan dimasukkan. fees = biaya lain: ongkir, biaya aplikasi, kemasan, admin, pembulatan (pembulatan ke bawah ditulis negatif).
+- total = grand total yang dibayar. paid = uang tunai atau jumlah yang dibayar, change = kembalian.
+- Sebelum menjawab, cek: jumlah semua line_total sama dengan subtotal tercetak, dan subtotal - discount + service + tax + fees sama dengan total. Kalau tidak sama, lihat lagi angka yang mungkin salah baca (3 dan 8, 5 dan 6, 0 dan 9, 1 dan 7), baris yang terlewat atau terhitung dua kali, lalu perbaiki.
+- Pakai 0 atau "" bila tidak ada. date kosong bila tidak terbaca.`;
+const piecesNote=n=>n>1?`Foto struk ini dipotong menjadi ${n} gambar berurutan dari atas ke bawah. Potongan yang berdekatan sedikit tumpang tindih, jadi baris yang terlihat di dua gambar hanya dihitung sekali.\n`:'';
+function numOf(x){if(typeof x==='number')return isFinite(x)?Math.max(0,Math.round(Math.abs(x))):0;const s=String(x??'').replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?Math.max(0,Math.round(n)):0}
+function sNum(x){if(typeof x==='number')return isFinite(x)?Math.round(x):0;const s=String(x??'').trim();return /^[-−(]/.test(s)?-numOf(s):numOf(s)}
+/* One receipt line into qty and unit price. alt is the other honest reading, used only if it fits the printed sums. */
+function fitLine(q,u,l,prefer){
+  if(l>0&&u>0){if(u*q===l)return{qty:q,price:u};const k=l/u;if(Number.isInteger(k)&&k<=999)return{qty:k,price:u};
+    const byLine=q>1&&l%q===0?{qty:q,price:l/q}:{qty:1,price:l},byUnit={qty:q,price:u};return prefer==='unit'?{...byUnit,alt:byLine}:{...byLine,alt:byUnit}}
+  if(l>0){if(q>1)return l%q===0?{qty:q,price:l/q,alt:{qty:q,price:l}}:{qty:1,price:l,alt:{qty:q,price:l}};return{qty:1,price:l}}
+  if(u>0)return{qty:q,price:u};return null}
 function cleanScan(v){if(!v||typeof v!=='object')return null;
-  const items=(Array.isArray(v.items)?v.items:[]).map(i=>({name:String((i&&i.name)||'').trim().slice(0,80),qty:Math.max(1,Math.round(+(i&&i.qty)||1)),price:numOf(i&&i.price)})).filter(i=>i.name||i.price).slice(0,80);
-  return {place:String(v.place||'').slice(0,80),date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:'',items,discount:numOf(v.discount),service:numOf(v.service),tax:numOf(v.tax),
-    fees:(Array.isArray(v.fees)?v.fees:[]).map(f=>({name:String((f&&f.name)||$t('Biaya lain')).slice(0,40),amount:numOf(f&&f.amount)})).filter(f=>f.amount).slice(0,10),total:numOf(v.total)}}
+  let discount=numOf(v.discount);const items=[],fees=[];
+  for(const i of (Array.isArray(v.items)?v.items:[]).slice(0,150)){if(!i||typeof i!=='object')continue;
+    const name=String(i.name||'').replace(/\s+/g,' ').trim().slice(0,80),q=Math.min(999,Math.max(1,Math.round(Math.abs(+i.qty)||1)));
+    const u=numOf(i.unit_price),l=sNum(i.line_total??i.price),f=fitLine(q,u,l>0?l:0,i.prefer);
+    if(l<0&&!u){discount+=-l;continue}if(f)items.push({name,...f})}
+  for(const f of Array.isArray(v.fees)?v.fees:[]){if(!f||typeof f!=='object')continue;const a=sNum(f.amount);if(a<0)discount+=-a;else if(a)fees.push({name:String(f.name||$t('Biaya lain')).slice(0,40),amount:a})}
+  return reconcile({place:String(v.place||'').slice(0,80),date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:'',items:items.slice(0,80),subtotal:numOf(v.subtotal),
+    discount,service:numOf(v.service),tax:numOf(v.tax),fees:fees.slice(0,10),total:numOf(v.total),paid:numOf(v.paid),change:numOf(v.change)})}
+/* Make the numbers agree with each other where the receipt itself says how: a misread line is replaced by its
+   other reading when that matches the printed subtotal (or total), tax already inside the prices is dropped,
+   and a misread total is replaced when cash minus change confirms the sum. */
+function reconcile(r){
+  const sum=()=>r.items.reduce((a,i)=>a+i.qty*i.price,0),feeSum=()=>r.fees.reduce((a,f)=>a+f.amount,0),calc=()=>sum()-r.discount+r.service+r.tax+feeSum();
+  /* the fewest lines switched to their other reading that make the items add up to the target */
+  const fit=target=>{const alts=r.items.filter(i=>i.alt),base=sum();if(!alts.length||alts.length>12)return false;let best=null;
+    for(let m=1;m<1<<alts.length;m++){let d=0,c=0;for(let k=0;k<alts.length;k++)if(m>>k&1){d+=alts[k].alt.qty*alts[k].alt.price-alts[k].qty*alts[k].price;c++}if(base+d===target&&(!best||c<best.c))best={m,c}}
+    if(!best)return false;alts.forEach((i,k)=>{if(best.m>>k&1){i.qty=i.alt.qty;i.price=i.alt.price;delete i.alt}});return true};
+  if(r.subtotal&&sum()!==r.subtotal)fit(r.subtotal);
+  if(r.total&&calc()!==r.total){
+    if(r.tax&&calc()-r.tax===r.total)r.tax=0;else if(r.service&&calc()-r.service===r.total)r.service=0;
+    else if(!r.subtotal||sum()!==r.subtotal)fit(r.total-calc()+sum())}
+  const tc=r.paid&&r.change&&r.paid>r.change?r.paid-r.change:r.paid&&!r.change?r.paid:0;
+  if(tc&&r.total!==calc()&&tc===calc()&&(!r.subtotal||r.subtotal===sum()))r.total=calc();
+  r.items.forEach(i=>delete i.alt);delete r.paid;delete r.change;return r}
 function parseJSON(t){const m=String(t||'').match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null}catch(e){return null}}
-function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>res(b||file),'image/jpeg',.86)};
-  img.onerror=()=>{URL.revokeObjectURL(url);res(file)};img.src=url})}
-async function ask(blob){const s=STORE.sample,opts={images:[blob],modelTier:'default'};let v=null;
-  if(typeof s.json==='function'){try{v=await s.json(PROMPT,opts)}catch(e){if(e&&e.code)throw e}}
-  if(!v||typeof v!=='object'){const r=await s(PROMPT,opts);v=parseJSON(r&&r.text)}
-  return v}
+
+/* ── Photo preparation ── */
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error($t('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.')))};img.src=u})}
+function cnv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+function drawTo(src,w,h){const c=cnv(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return c}
+function grayOf(c){const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data,g=new Uint8Array(c.width*c.height);
+  for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;return g}
+function otsu(g){const h=new Float64Array(256);for(let i=0;i<g.length;i++)h[g[i]]++;let all=0;for(let i=0;i<256;i++)all+=i*h[i];
+  let wb=0,sb=0,best=-1,t=127;for(let i=0;i<256;i++){wb+=h[i];if(!wb)continue;const wf=g.length-wb;if(!wf)break;sb+=i*h[i];const d=sb/wb-(all-sb)/wf,v=wb*wf*d*d;if(v>best){best=v;t=i}}return t}
+/* The receipt is the largest bright region of the photo. It is levelled by the angle at which its text rows
+   line up best, then cut out with a small margin. A photo where the paper fills the frame is only levelled. */
+function levelCrop(big){
+  const W=big.width,H=big.height,s=Math.min(1,420/Math.max(W,H)),sw=Math.max(8,Math.round(W*s)),sh=Math.max(8,Math.round(H*s)),N=sw*sh;
+  const g=grayOf(drawTo(big,sw,sh)),t=otsu(g),lab=new Int32Array(N),st=new Int32Array(N),C=[null];let id=0,best=0;
+  for(let p=0;p<N;p++){if(lab[p]||g[p]<=t)continue;id++;const c={n:0,x0:sw,y0:sh,x1:0,y1:0};C.push(c);let sp=0;st[sp++]=p;lab[p]=id;
+    while(sp){const q=st[--sp],x=q%sw,y=(q-x)/sw;c.n++;if(x<c.x0)c.x0=x;if(x>c.x1)c.x1=x;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;
+      if(x>0&&!lab[q-1]&&g[q-1]>t){lab[q-1]=id;st[sp++]=q-1}if(x<sw-1&&!lab[q+1]&&g[q+1]>t){lab[q+1]=id;st[sp++]=q+1}
+      if(q>=sw&&!lab[q-sw]&&g[q-sw]>t){lab[q-sw]=id;st[sp++]=q-sw}if(q<N-sw&&!lab[q+sw]&&g[q+sw]>t){lab[q+sw]=id;st[sp++]=q+sw}}
+    if(!best||c.n>C[best].n)best=id}
+  if(!best)return big;
+  /* a fold or shadow across the paper can split it: join big pieces that sit in the same column */
+  const B=C[best],keep=new Uint8Array(id+1);keep[best]=1;let bestN=B.n;
+  for(let k=1;k<=id;k++){const c=C[k];if(k===best||c.n<B.n*.12)continue;const ov=Math.min(c.x1,B.x1)-Math.max(c.x0,B.x0);if(ov>.6*Math.min(c.x1-c.x0,B.x1-B.x0)){keep[k]=1;bestN+=c.n}}
+  let x0=sw,y0=sh,x1=0,y1=0;const rl=new Int16Array(sh).fill(-1),rr=new Int16Array(sh).fill(-1);
+  for(let p=0;p<N;p++)if(keep[lab[p]]){const x=p%sw,y=(p-x)/sw;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(rl[y]<0||x<rl[y])rl[y]=x;if(x>rr[y])rr[y]=x}
+  const frac=bestN/N,box=(x1-x0+1)*(y1-y0+1),cut=frac>.05&&frac<.85&&bestN>box*.55;
+  if(!cut){x0=0;y0=0;x1=sw-1;y1=sh-1;for(let y=0;y<sh;y++){rl[y]=0;rr[y]=sw-1}}
+  /* angle from the dark text pixels inside the paper, at about 1000 px wide */
+  const k=Math.min(1,1000/((x1-x0+1)/s)),bx=x0/s,by=y0/s,bw=(x1-x0+1)/s,bh=(y1-y0+1)/s,mw=Math.max(8,Math.round(bw*k)),mh=Math.max(8,Math.round(bh*k));
+  const mc=cnv(mw,mh);mc.getContext('2d').drawImage(big,bx,by,bw,bh,0,0,mw,mh);const mg=grayOf(mc),mt=otsu(mg);
+  const pts=[];for(let y=0;y<mh;y++){const sy=Math.min(sh-1,Math.floor((by+y/k)*s));if(rl[sy]<0)continue;const a=(rl[sy]+2)/s,b=(rr[sy]-2)/s;
+    for(let x=0;x<mw;x++){const X=bx+x/k;if(X>a&&X<b&&mg[y*mw+x]<mt)pts.push(x,y)}}
+  let ang=0;if(pts.length>400){const step=Math.max(1,Math.floor(pts.length/2/60000))*2,M=Math.ceil(Math.hypot(mw,mh))+2,bins=new Int32Array(2*M);let bestS=-1,S0=0;
+    for(let a=-10;a<=10.001;a+=.25){const r=a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);bins.fill(0);
+      for(let i=0;i<pts.length;i+=step)bins[Math.round(pts[i+1]*c-pts[i]*sn)+M]++;let S2=0;for(let i=0;i<bins.length;i++)S2+=bins[i]*bins[i];if(Math.abs(a)<1e-9)S0=S2;if(S2>bestS){bestS=S2;ang=a}}
+    if(bestS<S0*1.08)ang=0}
+  if(Math.abs(ang)<.3)ang=0;if(!cut&&!ang)return big;
+  /* final box: the paper's pixels turned by the same angle */
+  const r=-ang*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),cx=(bx+bw/2),cy=(by+bh/2);let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;
+  if(cut){for(let p=0;p<N;p++)if(keep[lab[p]]){const x=(p%sw+.5)/s-cx,y=(Math.floor(p/sw)+.5)/s-cy,u=x*c-y*sn,v=x*sn+y*c;if(u<X0)X0=u;if(u>X1)X1=u;if(v<Y0)Y0=v;if(v>Y1)Y1=v}}
+  else{X0=-bw/2;X1=bw/2;Y0=-bh/2;Y1=bh/2}
+  if(cut){const m=Math.max(8,.015*Math.max(X1-X0,Y1-Y0));X0-=m;Y0-=m;X1+=m;Y1+=m}
+  const out=cnv(X1-X0,Y1-Y0),o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,out.width,out.height);o.imageSmoothingQuality='high';
+  o.translate(-X0,-Y0);o.rotate(r);o.translate(-cx,-cy);o.drawImage(big,0,0);return out}
+async function prepReceipt(file){const img=await loadImg(file),W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+  if(!W||!H)throw new Error($t('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.'));
+  const k=Math.min(1,4096/Math.max(W,H),Math.sqrt(12.6e6/(W*H))),big=drawTo(img,W*k,H*k);try{return levelCrop(big)}catch(e){return big}}
+/* Pieces for the AI: each about 1.15 megapixels, the size Claude reads at, cut top to bottom with overlap */
+function blobOf(c,q=.88){return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',q))}
+async function aiPieces(c,max){const MP=1.15e6,W=c.width,H=c.height;max=Math.max(1,Math.min(max||1,4));
+  const one=Math.min(1,Math.sqrt(MP/(W*H)));if(W*one>=Math.min(W,760)||max===1)return[await blobOf(drawTo(c,W*one,H*one))];
+  let w=Math.min(W,1100),th,ov,n;for(;;){const h=H*w/W;th=Math.floor(MP/w);ov=Math.round(th*.08);n=Math.ceil((h-ov)/(th-ov));if(n<=max||w<=600)break;w=Math.round(w*.92)}
+  const h=H*w/W;if(n>max){n=max;th=Math.ceil((h+ov*(n-1))/n)}
+  const out=[],sh=th*W/w,step=(H-sh)/Math.max(1,n-1);
+  for(let i=0;i<n;i++){const y=n===1?0:Math.round(i*step),p=cnv(w,Math.min(th,Math.round(h))),x=p.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,y,W,Math.min(sh,H-y),0,0,p.width,p.height*Math.min(sh,H-y)/sh);out.push(await blobOf(p))}
+  return out}
+
+/* ── Readers ── */
+async function ask(blobs){const s=STORE.sample;let tier='complex';
+  try{const lim=await s.limits();if(lim&&Array.isArray(lim.modelTiers)&&!lim.modelTiers.includes('complex'))tier='default'}catch(e){}
+  const prompt=piecesNote(blobs.length)+PROMPT,opts={images:blobs,modelTier:tier};
+  if(typeof s.json==='function'){try{return await s.json(prompt,opts)}catch(e){
+    if(e&&e.code==='invalid_json'){const v=parseJSON(e.text);if(v)return v;throw new Error($t('Jawaban AI tidak terbaca. Coba lagi.'))}if(!(e&&e.code==='capability_removed'))throw e}}
+  const r=await s(prompt,opts);return parseJSON(r&&r.text)}
+async function maxPieces(){try{const l=await STORE.sample.limits();return l&&l.images&&l.images.maxCount||1}catch(e){return 1}}
+/* Pages: Claude through the person's own API key, sent from this browser straight to api.anthropic.com */
+const KEY='sbymd-apikey';
+function apiKey(){try{return localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||''}catch(e){return''}}
+function setKey(k,keep){try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);if(k)(keep?localStorage:sessionStorage).setItem(KEY,k)}catch(e){}}
+function b64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+async function askAPI(blobs){const key=apiKey(),content=[];
+  for(const b of blobs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(b)}});
+  content.push({type:'text',text:piecesNote(blobs.length)+PROMPT});
+  for(const model of['claude-sonnet-5-5','claude-sonnet-4-5']){let res,j=null;
+    try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model,max_tokens:8000,messages:[{role:'user',content}]})})}catch(e){throw new Error($t('Tidak bisa menghubungi API Claude. Cek koneksi internet.'))}
+    try{j=await res.json()}catch(e){}
+    if(res.ok){const v=parseJSON(((j&&j.content)||[]).filter(c=>c&&c.type==='text').map(c=>c.text).join(''));if(!v)throw new Error($t('Jawaban AI tidak terbaca. Coba lagi.'));return v}
+    const msg=String(j&&j.error&&j.error.message||'');
+    if(res.status===404&&model!=='claude-sonnet-4-5')continue;
+    if(res.status===401||res.status===403)throw new Error($t('Kunci API ditolak. Cek lagi kuncinya.'));
+    if(res.status===429)throw{code:'rate_limited'};
+    if(/credit|balance|billing/i.test(msg))throw new Error($t('Saldo API habis. Isi ulang di console.anthropic.com.'));
+    if(res.status>=500)throw new Error($t('Server AI sedang sibuk. Coba lagi sebentar.'));
+    throw new Error(msg||$t('Gagal membaca struk.'))}}
 /* ── Scan readiness: in Claude the AI capability can take a few seconds to answer, so the sheet waits for it
-   instead of showing a dead drop zone. Outside Claude (GitHub Pages, a local file) the receipt is read on the
-   device with OCR (Tesseract.js) and parsed with the rules below. ── */
+   instead of showing a dead drop zone. Outside Claude (GitHub Pages, a local file) the receipt is read by
+   Claude with the person's own API key when one is saved, otherwise on the device with OCR (Tesseract.js). ── */
 let CAPS_SCAN=null,CAPS_SCAN_DONE=false;const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const AI_URL='https://claude.ai/artifact/D4HijvH7gXjy75kdVefNQf';
+const scanMode=()=>STORE.sample&&STORE.img?'claude':!IN_CLAUDE&&apiKey()?'api':'ocr';
+function keyUI(){const k=apiKey();return k
+  ?`<p class="mdesc" style="margin:8px 0 10px">${$t('Kunci tersimpan ({k}). Scan dibaca AI Claude dan biayanya masuk ke akun API kamu.',{k:esc(k.slice(0,10)+'…'+k.slice(-4))})}</p><button class="btn sm" data-act="keyDel">${ic('trash')}${$t('Hapus kunci')}</button>`
+  :`<p class="mdesc" style="margin:8px 0 10px">${$t('Kunci disimpan di browser ini saja dan hanya dikirim ke api.anthropic.com. Biaya pemakaian masuk ke akun API kamu. Buat kunci di console.anthropic.com.')}</p>
+   <div class="krow"><input class="in" id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="${$t('Kunci API Anthropic')}"><button class="btn" data-act="keySave">${$t('Simpan')}</button></div>
+   <label class="kchk"><input type="checkbox" id="key-keep" checked> ${$t('Ingat di browser ini')}</label>`}
 async function openScan(){
   if(IN_CLAUDE&&!CAPS_SCAN_DONE&&CAPS_SCAN){modal(mhead($t('Scan foto struk'))+`<p class="mdesc"><span class="shim">${$t('Menyiapkan scan AI')}</span></p>`);
     await Promise.race([CAPS_SCAN,new Promise(r=>setTimeout(r,10000))]);if(!$('#modal').classList.contains('open'))return}
-  const ai=!!(STORE.sample&&STORE.img);
-  const desc=ai?$t('Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.')
+  const mode=scanMode();
+  const desc=mode!=='ocr'?$t('Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.')
     :$t('Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.');
-  const note=ai?'':IN_CLAUDE?`<p class="mdesc" style="margin:12px 0 0">${$t('AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.')}</p>`
-    :`<p class="mdesc" style="margin:12px 0 0">${$t('Mau hasil lebih akurat? Buka {link} untuk scan dengan AI.',{link:`<a href="${AI_URL}" target="_blank" rel="noopener" style="color:var(--accent)">${$t('versi Claude')}</a>`})}</p>`;
+  const note=mode==='claude'?'':IN_CLAUDE?`<p class="mdesc" style="margin:12px 0 0">${$t('AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.')}</p>`
+    :`<details class="byok"${mode==='api'?' open':''}><summary>${$t('Scan pakai AI Claude dengan kunci API sendiri')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="byok">${keyUI()}</div></details>
+     ${mode==='api'?'':`<p class="mdesc" style="margin:10px 0 0">${$t('Tanpa kunci? Buka {link} untuk scan dengan AI.',{link:`<a href="${AI_URL}" target="_blank" rel="noopener" style="color:var(--accent)">${$t('versi Claude')}</a>`})}</p>`}`;
   modal(mhead($t('Scan foto struk'),desc)+`<label class="drop" id="drop" data-focus>${ic('upload')}<input type="file" id="scan-file" accept="image/*" aria-label="${$t('Pilih foto struk')}"><b>${$t('Pilih atau foto struk')}</b><small>${$t('atau seret gambar ke sini · JPG, PNG, HEIC')}</small></label>${note}<div id="scan-out"></div>`);
 }
+function keySave(){const el=$('#api-key');if(!el)return;const k=el.value.trim();
+  if(!/^sk-ant-[\w-]{20,}$/.test(k)){toast($t('Kunci API harus diawali sk-ant-'),{kind:'error'});el.focus();return}
+  setKey(k,!!($('#key-keep')||{}).checked);play('latch',{volume:.45});openScan();toast($t('Kunci tersimpan'),{kind:'success'})}
+function keyDel(){setKey('');play('crinkle');openScan();toast($t('Kunci dihapus dari browser ini'),true)}
 async function doScan(file){
   if(scanBusy||!file)return;if(!/^image\//.test(file.type)&&!/\.(heic|heif)$/i.test(file.name||'')){toast($t('File harus berupa gambar'),{kind:'error'});return}
   const out=$('#scan-out');if(!out)return;scanBusy=true;SCAN=null;const url=URL.createObjectURL(file);
   const status=(t,sub)=>{const o=$('#scan-out');if(o)o.innerHTML=`<div class="scanning"><div class="shot"><img alt="${$t('Foto struk')}" src="${url}"></div><div><div class="shim">${esc(t)}</div><div style="color:var(--text-muted);font-size:13px;margin-top:4px">${esc(sub)}</div></div></div>`};
   let ocrUsed=false;
-  try{let r=null;
-    if(STORE.sample&&STORE.img){status($t('Membaca struk dengan AI'),$t('Biasanya 5 sampai 15 detik.'));
-      try{r=cleanScan(await ask(await shrink(file)))}catch(e){if(!(e&&e.code==='not_granted'))throw e}}
+  try{let r=null,mode=scanMode(),c=null;status($t('Menyiapkan foto'),$t('Mencari struk dan meluruskan foto.'));
+    try{c=await prepReceipt(file)}catch(e){if(mode==='ocr')throw e}
+    if(mode!=='ocr'){status($t('Membaca struk dengan AI'),$t('Biasanya 15 sampai 60 detik.'));
+      const blobs=c?await aiPieces(c,mode==='claude'?await maxPieces():4):[file];
+      if(mode==='claude'){try{r=cleanScan(await ask(blobs))}catch(e){if(!(e&&/^(not_granted|images_unavailable|sampling_disabled|capability_disabled|not_declared)$/.test(e.code||'')))throw e}}else r=cleanScan(await askAPI(blobs))}
     if(!r){ocrUsed=true;status($t('Membaca teks struk'),$t('Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.'));
-      const text=await ocrRead(file,pc=>status($t('Membaca teks struk'),Math.round(pc*100)+'%'));r=cleanScan(parseReceipt(text))}
+      const text=await ocrRead(c||file,pc=>status($t('Membaca teks struk'),Math.round(pc*100)+'%'));r=cleanScan(parseReceipt(text))}
     if(!r||!r.items.length)throw{message:$t('Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.')};
     SCAN=r;play('landed');const o=$('#scan-out');if(o)o.innerHTML=scanPreview(r,ocrUsed);
   }catch(e){const m=e&&e.code==='rate_limited'?$t('Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.'):(e&&e.message)||$t('Gagal membaca struk.');play('buzz');const o=$('#scan-out');if(o)o.innerHTML=`<p class="err">${esc(m)}</p>`}
@@ -1040,51 +1193,78 @@ let TESS=null;
 function loadTess(){return TESS||(TESS=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');
   sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error($t('Pembaca teks gagal dimuat.')));
   sc.onerror=()=>{TESS=null;rej(new Error($t('Pembaca teks gagal dimuat. Cek koneksi internet lalu coba lagi.')))};document.head.appendChild(sc)}))}
-function ocrCanvas(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;
-    const x=c.getContext('2d');x.drawImage(img,0,0,w,h);try{const d=x.getImageData(0,0,w,h),q=d.data;for(let i=0;i<q.length;i+=4){let g=.299*q[i]+.587*q[i+1]+.114*q[i+2];g=clamp((g-128)*1.35+128,0,255);q[i]=q[i+1]=q[i+2]=g}x.putImageData(d,0,0)}catch(e){}
-    URL.revokeObjectURL(u);res(c)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error($t('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.')))};img.src=u})}
-async function ocrRead(file,onProg){const T=await loadTess(),c=await ocrCanvas(file);let w;
+/* Even out light and shadow: each pixel against the average brightness around it, so the paper turns evenly
+   white and faded thermal print stays dark. Sized so receipt text is about 30 px tall. */
+function ocrCanvas(src){const k=Math.max(.5,Math.min(2.2,1300/src.width)),c=drawTo(src,src.width*k,src.height*k),w=c.width,h=c.height,x=c.getContext('2d',{willReadFrequently:true});
+  try{const d=x.getImageData(0,0,w,h),q=d.data,g=grayOf(c),R=Math.max(12,Math.round(w/14)),col=new Uint32Array(w),row=new Uint32Array(w+1);
+    for(let y=0;y<Math.min(h,R);y++)for(let i=0;i<w;i++)col[i]+=g[y*w+i];
+    for(let y=0;y<h;y++){const ya=y+R,yr=y-R-1;if(ya<h)for(let i=0;i<w;i++)col[i]+=g[ya*w+i];if(yr>=0)for(let i=0;i<w;i++)col[i]-=g[yr*w+i];
+      const rows=Math.min(h-1,y+R)-Math.max(0,y-R)+1;row[0]=0;for(let i=0;i<w;i++)row[i+1]=row[i]+col[i];
+      for(let i=0;i<w;i++){const a=Math.max(0,i-R),b=Math.min(w,i+R+1),m=(row[b]-row[a])/((b-a)*rows)||1,v=Math.min(255,Math.max(0,(g[y*w+i]/m-.55)/.4*255)),p=(y*w+i)*4;q[p]=q[p+1]=q[p+2]=v}}
+    /* the table around the paper ends up as a dark frame; clear everything dark that touches the edge */
+    const N=w*h,st=new Int32Array(N),seen=new Uint8Array(N);let sp=0;const push=p=>{if(!seen[p]&&q[p*4]<128){seen[p]=1;st[sp++]=p}};
+    for(let i=0;i<w;i++){push(i);push(N-w+i)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+    while(sp){const p=st[--sp],i=p%w;q[p*4]=q[p*4+1]=q[p*4+2]=255;if(i>0)push(p-1);if(i<w-1)push(p+1);if(p>=w)push(p-w);if(p<N-w)push(p+w)}
+    x.putImageData(d,0,0)}catch(e){}return c}
+async function ocrRead(src,onProg){const T=await loadTess(),c=ocrCanvas(src instanceof Blob?await prepReceipt(src):src);let w;
   try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error($t('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.'))}
-  try{const{data}=await w.recognize(c);return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
-/* Receipt text into items and charges. Amounts are grouped thousands (35.000, 35,000) or 3+ digits;
-   a line with two amounts is unit price then line total; a bare qty sits at the start or just before the amount. */
+  try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(c);return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
+/* Receipt text into lines. Amounts are whole tokens: grouped thousands (35.000, 35,000) or 3 to 7 digits, with
+   OCR slips like O for 0 fixed; a number glued to a unit (600ML) or a product code at the start is not a price.
+   A line with two amounts is unit price then line total; qty sits at the start, before an x or @, or on its own
+   line under the item name. */
+function dropOne(a,b){const A=String(a),B=String(b);if(A.length!==B.length+1)return false;for(let i=0;i<A.length;i++)if(A.slice(0,i)+A.slice(i+1)===B)return true;return false}
 function parseReceipt(text){
-  const AMT=/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{3,})(?:[.,]\d{2}(?!\d))?/gi;
   const tc=x=>x.toLowerCase().replace(/(^|[\s(\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
-  const IGN=/tunai|cash|kembali|change|bayar|payment|debit|kredit|credit|kartu|card|qris|ovo|gopay|dana\b|shopee|linkaja|edc|meja|table|kasir|cashier|waiter|pelayan|nota|no\.?\s*(struk|bill|trx|transaksi|order)|telp|tel\b|phone|hp\b|npwp|jl\.|jalan|terima\s*kasih|thank|welcome|selamat|wifi|password|member|poin|point|jumlah\s*item|total\s*item|total\s*qty/i;
-  const lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/[|_~`"]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-  let place='',date='',total=0,discount=0,service=0,tax=0,pending='';const items=[],fees=[];
-  for(const ln of lines){const low=ln.toLowerCase();
-    const dm=ln.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
-    if(dm){if(!date){const dd=+dm[1],mm=+dm[2],yy=+dm[3]<100?2000+ +dm[3]:+dm[3];if(mm>=1&&mm<=12&&dd>=1&&dd<=31&&yy>=2000&&yy<=2100)date=`${yy}-${pad(mm)}-${pad(dd)}`}continue}
-    if(/\b\d{1,2}:\d{2}\b/.test(ln))continue;
-    const am=[...ln.matchAll(AMT)].map(m=>parseInt(m[1].replace(/[.,]/g,''),10)).filter(v=>v>=100&&v<1e9);
-    if(!am.length){if(!place&&/[a-z]{3,}/i.test(ln)&&!IGN.test(low)){place=tc(ln).slice(0,60);continue}if(/[a-z]{2,}/i.test(ln)&&!IGN.test(low))pending=ln;continue}
+  const IGN=/meja|table|kasir|cashier|waiter|pelayan|nota|no\.?\s*(struk|bill|trx|transaksi|order)|telp|tel\b|phone|hp\b|npwp|jl\.|jalan|terima\s*kasih|thank|welcome|selamat|wifi|password|member\s*(id|no)|poin|point|jumlah\s*item|total\s*item|total\s*qty|qty\s*total|kembali|change/i;
+  const PAY=/tunai|cash|bayar|payment|debit|kredit|credit|kartu|card|qris|ovo|gopay|\bdana\b|shopee\s*pay|linkaja|edc|transfer/i;
+  const fixTok=t=>/^[(@-]?(rp\.?)?[\dOoDIl|SB.,]+[-)]?$/i.test(t)&&(t.match(/\d/g)||[]).length>=2?t.replace(/[OoD]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8'):t;
+  const AT=/^([(@−-]*)(?:rp\.?)?@?(\d{1,3}(?:[.,]\d{3})+|\d{3,7})(?:[.,]\d{2})?(?:,-|\.-|-|\))?:?$/i;
+  const lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/[_~`"'|]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  let place='',date='',total=0,grand=false,subtotal=0,discount=0,discSum=0,service=0,tax=0,paid=0,change=0,pending='';const items=[],fees=[];
+  for(const ln of lines){
+    const dm=ln.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?!\d)/);
+    if(dm){const dd=+dm[1],mm=+dm[2],yy=+dm[3]<100?2000+ +dm[3]:+dm[3];if(mm>=1&&mm<=12&&dd>=1&&dd<=31&&yy>=2000&&yy<=2100){if(!date)date=`${yy}-${pad(mm)}-${pad(dd)}`;continue}}
+    if(/^\W*\d{1,2}[:.]\d{2}(:\d{2})?\W*$/.test(ln))continue;
+    const toks=ln.replace(/\s*:\s*/g,' : ').split(' ').filter(Boolean).map(fixTok),am=[],neg=[],rest=[];let at=false;
+    toks.forEach((t,i)=>{const m=t.match(AT),v=m?parseInt(m[2].replace(/[.,]/g,''),10):0;
+      if(m&&v>=100&&v<1e9&&!(i===0&&/[a-z]{2,}/i.test(toks[1]||'')&&!/[.,]/.test(m[2]))){am.push(v);neg.push(/[−(-]/.test(m[1])||/-$/.test(t)&&!/,-$|\.-$/.test(t));if(/@/.test(t)||/^@$/.test(toks[i-1]||''))at=am.length;}else rest.push(t)});
+    const low=ln.toLowerCase(),words=rest.join(' ').replace(/^[^\p{L}\d@]+|[^\p{L}\d%)]+$/gu,'').replace(/\s+/g,' ').trim();
+    if(!am.length){if(!place&&/[a-z]{3,}/i.test(ln)&&!IGN.test(low)&&!PAY.test(low)){place=tc(ln).slice(0,60);continue}
+      if(/[a-z]{2,}/i.test(ln)&&!IGN.test(low)&&!PAY.test(low)&&!/^[-=*.\s]+$/.test(ln))pending=words.replace(/[:=]+$/,'').trim();continue}
     const last=am[am.length-1];
-    if(/sub\s*-?\s*tot/i.test(low)){pending='';continue}
-    if(/grand\s*total|\btotal\b/i.test(low)){total=last;pending='';continue}
+    if(/sub\s*-?\s*tot|harga\s*jual|total\s*harga|jumlah\s*harga/i.test(low)){subtotal=last;pending='';continue}
+    if(/(total|jml|jumlah)\s*(diskon|disc|discount|hemat|potongan|promo)/i.test(low)){discSum=last;pending='';continue}
     if(/diskon|discount|\bdisc\b|promo|potongan|voucher|hemat/i.test(low)){discount+=last;pending='';continue}
     if(/service|servis|\bsvc\b|\bs\.?\s?c\b|layanan/i.test(low)){service+=last;pending='';continue}
-    if(/pajak|\btax\b|pb\s?1|\bppn\b|pbjt|\bvat\b/i.test(low)){tax+=last;pending='';continue}
+    if(/pajak|\btax\b|pb\s?1|\bppn\b|pbjt|\bvat\b/i.test(low)){if(!/incl|termasuk|dpp/i.test(low))tax+=last;pending='';continue}
+    if(/kembali|change/i.test(low)){change=last;pending='';continue}
+    if(/grand\s*total|\btotal\b|tagihan|jumlah\s*bayar/i.test(low)&&!IGN.test(low)){const gr=/grand/i.test(low);if(gr||!grand&&!total||!grand&&!PAY.test(low))total=last;grand=grand||gr;pending='';continue}
+    if(PAY.test(low)){if(!paid)paid=last;pending='';continue}
     if(IGN.test(low)){pending='';continue}
-    const rest=ln.replace(AMT,' ').replace(/\s+/g,' ').trim();
-    if(/ongkir|ongkos|delivery|pengiriman|biaya|packag|kemasan|\badmin\b|pembulatan|rounding|\btip\b/i.test(low)){fees.push({name:tc(rest.replace(/[:=]/g,' ').trim()||$t('Biaya lain')).slice(0,40),amount:last});pending='';continue}
-    let qty=0,price=last;const q=rest.match(/^(\d{1,3})\s*(?:x|×|pcs|@)?\s+/i)||rest.match(/\s(\d{1,3})\s*(?:x|×|pcs|@)?\s*$/i);if(q)qty=+q[1];
-    if(am.length>=2){const unit=am[am.length-2],k=last/unit;if(Math.abs(k-Math.round(k))<.01&&Math.round(k)>=1){qty=Math.round(k);price=unit}else{qty=qty||1;price=last/qty}}else{qty=qty||1;price=last/qty}
-    let name=rest.replace(/^(\d{1,3})\s*(?:x|×|pcs|@)?\s+/i,' ').replace(/\s(\d{1,3})\s*(?:x|×|pcs|@)?\s*$/i,' ').replace(/(^|\s)(x|×|@|rp\.?|=|:|-)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
-    if(!/[a-z]{2,}/i.test(name))name=pending||'Item';
-    if(price>=100)items.push({name:tc(name).slice(0,60),qty:clamp(qty,1,999),price:Math.round(price)});pending='';
-  }
-  return {place,date,items,discount,service,tax,fees,total};
-}
+    if(/ongkir|ongkos|delivery|pengiriman|biaya|packag|kemasan|\badmin\b|pembulatan|rounding|\btip\b/i.test(low)){fees.push({name:tc(words.replace(/[:=]/g,' ').trim()||$t('Biaya lain')).slice(0,40),amount:neg[neg.length-1]?-last:last});pending='';continue}
+    if(neg[neg.length-1]){discount+=last;pending='';continue}
+    let qty=0,name=words,mark=false;const lead=name.match(/^(\d{1,3})\s*([xX×*]+|pcs|@)?(?:\s+|$)/),tail=name.match(/(?:^|\s)(\d{1,3})\s*([xX×*]+|pcs)?$/);
+    if(lead){qty=+lead[1];mark=!!lead[2]&&!/pcs/i.test(lead[2]);name=name.slice(lead[0].length)}else if(tail&&am.length){qty=+tail[1];mark=!!tail[2]&&!/pcs/i.test(tail[2]);name=name.slice(0,name.length-tail[0].length)}
+    if(!qty){const xm=name.match(/(?:^|\s)[xX×]\s*(\d{1,3})(?:\s|$)/);if(xm){qty=+xm[1];name=name.replace(xm[0],' ')}}
+    name=name.replace(/(^|\s)([xX×*]+|@|rp\.?|=|:|-)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
+    if(!/[a-z]{2,}/i.test(name))name=pending||'';pending='';if(!name)name='Item';
+    const it={name:tc(name).slice(0,60),qty:qty||1};
+    if(am.length>=2){let u=am[am.length-2],l=last;const q=qty||Math.round(l/u)||1;
+      /* one digit too many on either side, like @ read as 6 (@3.500 to 63.500) or 70.000 read as 710.000 */
+      if(q*u!==l){if(l%q===0&&dropOne(u,l/q))u=l/q;else if(dropOne(l,q*u))l=q*u}
+      it.unit_price=u;it.line_total=l;if(qty)it.prefer='unit'}else if(qty>1&&(at===1||mark&&!/[a-z]{2,}/i.test(words.slice(String(qty).length)))){it.unit_price=last}else it.line_total=last;
+    items.push(it)}
+  return{place,date,items,subtotal,discount:discSum||discount,service,tax,fees,total,paid,change}}
 function scanPreview(r,ocrUsed){
   const sub=r.items.reduce((a,i)=>a+i.qty*i.price,0),ct=sub-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
   const ex=[['Subtotal',sub],[$t('Diskon'),-r.discount],['Service',r.service],[$t('Pajak'),r.tax],...r.fees.map(f=>[f.name,f.amount])].filter(([,v])=>v);
+  const subMiss=r.subtotal&&r.subtotal!==sub,totMiss=r.total&&Math.abs(r.total-ct)>=1;
   return `<div class="spv"><p><b style="font-weight:500">${esc(r.place||$t('Struk'))}</b><span style="color:var(--text-muted)">${r.date?' · '+esc(dateTxt(r.date)):''} · ${$t('{n} item terbaca',{n:r.items.length})}${ocrUsed?$t(' · dibaca di perangkat, cek lagi'):''}</span></p>
   <div class="spl">${r.items.map(i=>`<div class="rl"><span>${i.qty} × ${esc(i.name||'Item')}</span><span>${fmt(i.qty*i.price)}</span></div>`).join('')}</div>
   <div class="spl">${ex.map(([n,v])=>`<div class="rl"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('')}<div class="rl t"><span>${$t('Total hitung')}</span><span>${fmt(ct)}</span></div>${r.total?`<div class="rl"><span>${$t('Total di struk')}</span><span>${fmt(r.total)}</span></div>`:''}</div>
-  ${r.total&&Math.abs(r.total-ct)>=1?`<p class="err">${$t('Selisih {d} dengan struk. Cek lagi angkanya setelah dipakai.',{d:rp(r.total-ct)})}</p>`:r.total?`<p class="okm">${$t('Cocok dengan total di struk.')}</p>`:''}
+  ${subMiss?`<p class="err">${$t('Jumlah harga item beda {d} dari subtotal di struk ({s}). Cek item yang terlewat atau salah baca.',{d:rp(r.subtotal-sub),s:fmt(r.subtotal)})}</p>`:''}
+  ${totMiss&&!subMiss?`<p class="err">${$t('Selisih {d} dengan struk. Cek lagi angkanya setelah dipakai.',{d:rp(r.total-ct)})}</p>`:!totMiss&&r.total?`<p class="okm">${$t('Cocok dengan total di struk.')}</p>`:''}
   <div class="mrow"><button class="btn primary" data-act="apply" data-v="replace">${$t('Pakai, ganti isi bill')}</button><button class="btn" data-act="apply" data-v="add">${$t('Tambahkan ke pesanan')}</button></div></div>`;
 }
 function applyScan(mode){const r=SCAN;if(!r)return;pushUndo();
@@ -1137,6 +1317,7 @@ document.addEventListener('keydown',e=>{
   if(t.id==='slips'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();$(`[data-act="${e.key==='ArrowRight'?'tkNext':'tkPrev'}"]`).click();return}
   if(t.id==='p-new'){if(e.key==='Enter'||e.key===','){if(t.value.trim()){e.preventDefault();addPeople()}return}
     if(e.key==='Backspace'&&!t.value&&S.people.length){e.preventDefault();delPerson(S.people[S.people.length-1].id);return}}
+  if(e.key==='Enter'&&t.id==='api-key'){e.preventDefault();keySave();return}
   if(e.key==='Enter'&&t.dataset&&t.dataset.f){e.preventDefault();const nx={name:'price'}[t.dataset.f];if(nx){const el=$(`[data-f="${nx}"][data-id="${t.dataset.id}"]`);if(el){el.focus();el.select()}}else addItem();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&t.closest&&t.closest('.seg')&&t.tagName==='BUTTON'){const bs=$$('button',t.closest('.seg')),i=bs.indexOf(t),n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];e.preventDefault();n.click();n.focus();return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!t.matches('input,textarea,select')){e.preventDefault();undo()}
@@ -1186,6 +1367,8 @@ document.addEventListener('click',e=>{
     case 'undo':undo();break;
     case 'close':closeModal();break;
     case 'apply':applyScan(b.dataset.v);break;
+    case 'keySave':keySave();break;
+    case 'keyDel':keyDel();break;
     case 'toR':$('#struk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break;
     case 'hOpen':{const h=HIST.find(x=>x.id===id);let s=null;try{s=h&&norm(JSON.parse(JSON.stringify(h.bill)))}catch(err){}
       if(!s){toast($t('Bill ini tidak bisa dibuka'),{kind:'error'});break}pushUndo();S=s;dirty=false;savedOnce=true;closeModal();renderAll();draft();toast($t('Bill dibuka'),true);break}
