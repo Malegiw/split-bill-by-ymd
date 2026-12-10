@@ -10,6 +10,9 @@ Parts of `index.html` are adapted from the free blocks and sounds of Bencho (htt
 - `blocks/slide-confirm`: the slide to mark everyone as paid
 - `blocks/toast-stack`: the stacked notifications
 - `blocks/picker`: the Assignees pill and list used to choose who ate each item
+- `blocks/label-input`: the outlined field whose label sits on the top border
+- `blocks/stacked-bars`: the ringed segment and gliding tip on the split bar
+- `blocks/tilt`: the ticket that leans toward the pointer
 
 The Bencho name, its mark and the photographs on bencho.dev are not covered by its licence and are not used here.
 
@@ -67,4 +70,4 @@ SOFTWARE.
 
 ## Design references
 
-The layout and motion follow the published guidance of Arc (uiarc.dev) and patterns from beUI (beui.dev). No source code from either is included.
+The layout and motion follow the published guidance of Arc (uiarc.dev) and patterns from beUI (beui.dev), including the shared highlight that glides between the buttons of the action tray (Arc floating button group). No source code from either is included.

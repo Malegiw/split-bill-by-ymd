@@ -14,6 +14,6 @@ Pemilik repo (Yan, akun GitHub `Malegiw`) ingin setiap perubahan app langsung di
 
 - Hitungan: total semua orang ditambah bagian yang belum dibagi harus sama dengan total struk. Uji dengan data contoh (total Rp 355.345).
 - Catatan lisensi MIT Bencho di akhir script `index.html` dan di `THIRD_PARTY.md` tidak boleh hilang.
-- Desain mengikuti aturan Arc: permukaan netral, berat huruf 400 dan 500, tanpa huruf kapital semua, tanpa em dash, warna aksen hanya untuk aksi utama dan progress.
+- Desain mengikuti aturan Arc: berat huruf 400 dan 500, tanpa huruf kapital semua, tanpa em dash, tanpa gradasi dekoratif atau glow. Palet: raven black (tinta: tombol gelap, pil terpilih, slab total; di mode gelap jadi powder blue), powder blue (latar, tint, hover, fokus, pilihan), poppy red (`--accent`, hanya aksi utama dan progress). Warna orang tetap sebagai data.
 - Scan struk dan riwayat di akun hanya jalan di artifact Claude; di Pages harus tetap berfungsi tanpa keduanya.
 - App dua bahasa (ID dan EN). Teks bahasa Indonesia adalah kunci: setiap teks baru yang tampil ke user dibungkus `$t('...')` (atau `data-i18n` di HTML) dan terjemahannya ditambahkan ke objek `EN`. Angka dan tanggal mengikuti bahasa (id-ID atau en-US/en-GB).
