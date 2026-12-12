@@ -1272,9 +1272,10 @@ function ocrCanvas(src){const k=Math.max(.5,Math.min(2.2,1300/src.width)),c=draw
     for(let i=0;i<w;i++){push(i);push(N-w+i)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
     while(sp){const p=st[--sp],i=p%w;q[p*4]=q[p*4+1]=q[p*4+2]=255;if(i>0)push(p-1);if(i<w-1)push(p+1);if(p>=w)push(p-w);if(p<N-w)push(p+w)}
     x.putImageData(d,0,0)}catch(e){}return c}
+let OCRC=new Map();/* line text to Tesseract confidence, used to pick which line to correct */
 async function ocrRead(src,onProg){const T=await loadTess(),c=ocrCanvas(src instanceof Blob?await prepReceipt(src):src);let w;
   try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error($t('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.'))}
-  try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(c);return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
+  try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(c);OCRC=new Map((data&&data.lines||[]).map(l=>[String(l.text||'').replace(/\s+/g,' ').trim(),l.confidence]));return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
 /* Receipt text into lines. Amounts are whole tokens: grouped thousands (35.000, 35,000) or 3 to 7 digits, with
    OCR slips like O for 0 fixed; a number glued to a unit (600ML) or a product code at the start is not a price.
    A line with two amounts is unit price then line total; qty sits at the start, before an x or @, or on its own
@@ -1286,9 +1287,9 @@ function parseReceipt(text){
   const PAY=/tunai|cash|bayar|payment|debit|kredit|credit|kartu|card|qris|ovo|gopay|\bdana\b|shopee\s*pay|linkaja|edc|transfer/i;
   const fixTok=t=>/^[(@-]?(rp\.?)?[\dOoDIl|SB.,]+[-)]?$/i.test(t)&&(t.match(/\d/g)||[]).length>=2?t.replace(/[OoD]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8'):t;
   const AT=/^([(@−-]*)(?:rp\.?)?@?(\d{1,3}(?:[.,]\d{3})+|\d{3,7})(?:[.,]\d{2})?(?:,-|\.-|-|\))?:?$/i;
-  const lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/[_~`"'|]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const lc=[],lines=String(text||'').split(/\r?\n/).map(l=>{const n=l.replace(/(\d)[.,]\s+(\d{3})(?!\d)/g,'$1,$2').replace(/[_~`"'|]+/g,' ').replace(/\s+/g,' ').trim();if(n)lc.push(OCRC.get(l.replace(/\s+/g,' ').trim()));return n}).filter(Boolean);
   let place='',date='',total=0,grand=false,subtotal=0,discount=0,discSum=0,service=0,tax=0,paid=0,change=0,pending='';const items=[],fees=[];
-  for(const ln of lines){
+  for(let li=0;li<lines.length;li++){const ln=lines[li];
     const dm=ln.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?!\d)/);
     if(dm){const dd=+dm[1],mm=+dm[2],yy=+dm[3]<100?2000+ +dm[3]:+dm[3];if(mm>=1&&mm<=12&&dd>=1&&dd<=31&&yy>=2000&&yy<=2100){if(!date)date=`${yy}-${pad(mm)}-${pad(dd)}`;continue}}
     if(/^\W*\d{1,2}[:.]\d{2}(:\d{2})?\W*$/.test(ln))continue;
@@ -1296,14 +1297,16 @@ function parseReceipt(text){
     toks.forEach((t,i)=>{const m=t.match(AT),v=m?parseInt(m[2].replace(/[.,]/g,''),10):0;
       if(m&&v>=100&&v<1e9&&!(i===0&&/[a-z]{2,}/i.test(toks[1]||'')&&!/[.,]/.test(m[2]))){am.push(v);neg.push(/[−(-]/.test(m[1])||/-$/.test(t)&&!/,-$|\.-$/.test(t));if(/@/.test(t)||/^@$/.test(toks[i-1]||''))at=am.length;}else rest.push(t)});
     const low=ln.toLowerCase(),words=rest.join(' ').replace(/^[^\p{L}\d@]+|[^\p{L}\d%)]+$/gu,'').replace(/\s+/g,' ').trim();
-    if(!am.length){if(!place&&/[a-z]{3,}/i.test(ln)&&!IGN.test(low)&&!PAY.test(low)){place=tc(ln).slice(0,60);continue}
+    if(!am.length){const pw=ln.split(' '),pg=pw.filter(t=>/^\p{L}{3,}$/u.test(t));
+      if(!place&&pg.length&&pg.length/pw.length>=.6&&pg.join('').length>=5&&!/[:|]/.test(ln)&&!IGN.test(low)&&!PAY.test(low)){place=tc(pw.slice(pw.findIndex(t=>/^\p{L}{3,}$/u.test(t))).join(' ')).slice(0,60);continue}
       if(/[a-z]{2,}/i.test(ln)&&!IGN.test(low)&&!PAY.test(low)&&!/^[-=*.\s]+$/.test(ln))pending=words.replace(/[:=]+$/,'').trim();continue}
     const last=am[am.length-1];
+    if(/(^|\s)0(?:[.,]0+)?$/.test(ln)&&!/total|sub/i.test(low)){pending='';continue}
     if(/sub\s*-?\s*tot|harga\s*jual|total\s*harga|jumlah\s*harga/i.test(low)){subtotal=last;pending='';continue}
     if(/(total|jml|jumlah)\s*(diskon|disc|discount|hemat|potongan|promo)/i.test(low)){discSum=last;pending='';continue}
     if(/diskon|discount|\bdisc\b|promo|potongan|voucher|hemat/i.test(low)){discount+=last;pending='';continue}
     if(/service|servis|\bsvc\b|\bs\.?\s?c\b|layanan/i.test(low)){service+=last;pending='';continue}
-    if(/pajak|\btax\b|pb\s?1|\bppn\b|pbjt|\bvat\b/i.test(low)){if(!/incl|termasuk|dpp/i.test(low))tax+=last;pending='';continue}
+    if(/pajak|\btax\b|pb\s?1|\bpb\b|\bppn\b|pbjt|\bvat\b/i.test(low)){if(!/incl|termasuk|dpp/i.test(low))tax+=last;pending='';continue}
     if(/kembali|change/i.test(low)){change=last;pending='';continue}
     if(/grand\s*total|\btotal\b|tagihan|jumlah\s*bayar/i.test(low)&&!IGN.test(low)){const gr=/grand/i.test(low);if(gr||!grand&&!total||!grand&&!PAY.test(low))total=last;grand=grand||gr;pending='';continue}
     if(PAY.test(low)){if(!paid)paid=last;pending='';continue}
@@ -1313,14 +1316,24 @@ function parseReceipt(text){
     let qty=0,name=words,mark=false;const lead=name.match(/^(\d{1,3})\s*([xX×*]+|pcs|@)?(?:\s+|$)/),tail=name.match(/(?:^|\s)(\d{1,3})\s*([xX×*]+|pcs)?$/);
     if(lead){qty=+lead[1];mark=!!lead[2]&&!/pcs/i.test(lead[2]);name=name.slice(lead[0].length)}else if(tail&&am.length){qty=+tail[1];mark=!!tail[2]&&!/pcs/i.test(tail[2]);name=name.slice(0,name.length-tail[0].length)}
     if(!qty){const xm=name.match(/(?:^|\s)[xX×]\s*(\d{1,3})(?:\s|$)/);if(xm){qty=+xm[1];name=name.replace(xm[0],' ')}}
-    name=name.replace(/(^|\s)([xX×*]+|@|rp\.?|=|:|-)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
+    name=name.replace(/(^|\s)0(?=[A-Za-z])/g,'$1O').replace(/(^|\s)([xX×*]+|@|rp\.?|=|:|-|\+)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
+    if(/^[*xX]{1,2}\s/.test(ln))name=name.replace(/^\d{1,2}\s+(?=\p{L})/u,'');
     if(!/[a-z]{2,}/i.test(name))name=pending||'';pending='';if(!name)name='Item';
-    const it={name:tc(name).slice(0,60),qty:qty||1};
+    const it={name:tc(name).slice(0,60),qty:qty||1,cf:lc[li]};
     if(am.length>=2){let u=am[am.length-2],l=last;const q=qty||Math.round(l/u)||1;
       /* one digit too many on either side, like @ read as 6 (@3.500 to 63.500) or 70.000 read as 710.000 */
       if(q*u!==l){if(l%q===0&&dropOne(u,l/q))u=l/q;else if(dropOne(l,q*u))l=q*u}
       it.unit_price=u;it.line_total=l;if(qty)it.prefer='unit'}else if(qty>1&&(at===1||mark&&!/[a-z]{2,}/i.test(words.slice(String(qty).length)))){it.unit_price=last}else it.line_total=last;
     items.push(it)}
+  if(total&&subtotal&&total<subtotal)total=0;
+  /* the printed subtotal is the check: when the items miss it by one misread digit (78.000 read as 18.000), put it right */
+  if(subtotal&&items.length){const sum=()=>items.reduce((a,i)=>a+(i.line_total!=null?i.line_total:(i.unit_price||0)*i.qty),0),diff=subtotal-sum();
+    if(diff){const CONF={'0':'68','1':'74','2':'7','3':'8','4':'19','5':'69','6':'058','7':'12','8':'036','9':'45'},hits=[];
+      items.forEach((it,k)=>{if(it.line_total==null||it.unit_price)return;const d=String(it.line_total);
+        for(let i=0;i<d.length;i++)for(const c of CONF[d[i]]||''){const v=+(d.slice(0,i)+c+d.slice(i+1));if(v-it.line_total===diff&&String(v).length===d.length)hits.push([k,v])}});
+      const ok=hits.length===1?hits:hits.filter(h=>items[h[0]].cf!=null).sort((a,b)=>items[a[0]].cf-items[b[0]].cf).filter((h,i,A)=>i===0&&(A.length<2||items[A[1][0]].cf-items[h[0]].cf>=3));
+      if(ok.length)items[ok[0][0]].line_total=ok[0][1]}}
+  items.forEach(i=>delete i.cf);
   return{place,date,items,subtotal,discount:discSum||discount,service,tax,fees,total,paid,change}}
 function scanPreview(r,ocrUsed){
   const sub=r.items.reduce((a,i)=>a+i.qty*i.price,0),ct=sub-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
