@@ -68,6 +68,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## On-device receipt reading
+
+Photo scanning without an API key loads, from the jsDelivr npm CDN at scan time and not bundled here:
+
+- onnxruntime-web (MIT, Microsoft)
+- `@gutenye/ocr-models` (MIT), which packages the PP-OCRv4 text detection and recognition models of PaddleOCR (Apache-2.0, PaddlePaddle authors)
+- tesseract.js (Apache-2.0), as the fallback reader
+
 ## Design references
 
 The layout and motion follow the published guidance of Arc (uiarc.dev) and patterns from beUI (beui.dev), including the shared highlight that glides between the buttons of the action tray (Arc floating button group). No source code from either is included.

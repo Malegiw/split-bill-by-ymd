@@ -1272,8 +1272,53 @@ function ocrCanvas(src){const k=Math.max(.5,Math.min(2.2,1300/src.width)),c=draw
     for(let i=0;i<w;i++){push(i);push(N-w+i)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
     while(sp){const p=st[--sp],i=p%w;q[p*4]=q[p*4+1]=q[p*4+2]=255;if(i>0)push(p-1);if(i<w-1)push(p+1);if(p>=w)push(p-w);if(p<N-w)push(p+w)}
     x.putImageData(d,0,0)}catch(e){}return c}
+/* PaddleOCR (PP-OCRv4 detector and recogniser, MIT-free Apache-2.0 models) run with onnxruntime-web: much steadier on
+   receipt print than Tesseract. Fetched from the npm CDN only when a photo is scanned, then kept by the browser. */
+const PPU={ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',m:'https://cdn.jsdelivr.net/npm/@gutenye/ocr-models@1.4.2/assets/'};
+let PPP=null;
+function loadPP(){return PPP||(PPP=(async()=>{
+  if(!window.ort)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PPU.ort+'ort.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('ort'));document.head.appendChild(sc)});
+  const ort=window.ort;ort.env.wasm.wasmPaths=PPU.ort;ort.env.wasm.numThreads=1;
+  const buf=async f=>{const r=await fetch(PPU.m+f);if(!r.ok)throw new Error(f);return new Uint8Array(await r.arrayBuffer())};
+  const[d,r,k]=await Promise.all([buf('ch_PP-OCRv4_det_infer.onnx'),buf('ch_PP-OCRv4_rec_infer.onnx'),fetch(PPU.m+'ppocr_keys_v1.txt').then(x=>x.text())]);
+  const o={executionProviders:['wasm'],graphOptimizationLevel:'all'};
+  return{ort,det:await ort.InferenceSession.create(d,o),rec:await ort.InferenceSession.create(r,o),keys:['',...k.split(/\r?\n/).filter(x=>x!==''),' ']}})().catch(e=>{PPP=null;throw e}))}
+/* Text boxes from the detector's probability map: connected blobs, grown a little because the map is the shrunk core of each line */
+function ppBoxes(pm,w,h,sx,sy){const th=.3,N=w*h,lab=new Int32Array(N),st=new Int32Array(N),out=[];
+  for(let p=0;p<N;p++){if(lab[p]||pm[p]<=th)continue;let x0=w,y0=h,x1=0,y1=0,n=0,sum=0,sp=0;st[sp++]=p;lab[p]=1;
+    while(sp){const q=st[--sp],x=q%w,y=(q-x)/w;n++;sum+=pm[q];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&!lab[q-1]&&pm[q-1]>th){lab[q-1]=1;st[sp++]=q-1}if(x<w-1&&!lab[q+1]&&pm[q+1]>th){lab[q+1]=1;st[sp++]=q+1}
+      if(y>0&&!lab[q-w]&&pm[q-w]>th){lab[q-w]=1;st[sp++]=q-w}if(y<h-1&&!lab[q+w]&&pm[q+w]>th){lab[q+w]=1;st[sp++]=q+w}}
+    const bw=x1-x0+1,bh=y1-y0+1;if(bw<3||bh<3||n<12||sum/n<.5)continue;
+    const d=bw*bh*1.6/(2*(bw+bh));out.push({x0:Math.max(0,(x0-d)*sx),y0:Math.max(0,(y0-d)*sy),x1:(x1+1+d)*sx,y1:(y1+1+d)*sy})}
+  return out}
+async function ppRead(src,onProg){
+  const P=await loadPP(),ort=P.ort;if(onProg)onProg(.05);
+  let img=src instanceof Blob?await prepReceipt(src):src;
+  /* detector input: width about 960, both sides multiples of 32 */
+  const k=Math.min(1.6,960/img.width),dw=Math.max(32,Math.round(img.width*k/32)*32),dh=Math.min(3840,Math.max(32,Math.round(img.height*k/32)*32));
+  const dc=drawTo(img,dw,dh),dd=dc.getContext('2d',{willReadFrequently:true}).getImageData(0,0,dw,dh).data,M=[.485,.456,.406],SD=[.229,.224,.225],f=new Float32Array(3*dw*dh);
+  for(let i=0;i<dw*dh;i++)for(let c=0;c<3;c++)f[c*dw*dh+i]=(dd[i*4+c]/255-M[c])/SD[c];
+  const o=await P.det.run({[P.det.inputNames[0]]:new ort.Tensor('float32',f,[1,3,dh,dw])});if(onProg)onProg(.4);
+  const pm=o[P.det.outputNames[0]].data,boxes=ppBoxes(pm,dw,dh,img.width/dw,img.height/dh).filter(b=>b.x1-b.x0>6&&b.y1-b.y0>6);
+  const sc=img.getContext?img:drawTo(img,img.width,img.height),cx=sc.getContext('2d',{willReadFrequently:true}),res=[];
+  for(let i=0;i<boxes.length;i++){const b=boxes[i],bw=Math.round(b.x1-b.x0),bh=Math.round(b.y1-b.y0),rw=Math.min(1200,Math.max(16,Math.round(48*bw/bh))),rc=cnv(rw,48),rx=rc.getContext('2d');
+    rx.fillStyle='#fff';rx.fillRect(0,0,rw,48);rx.imageSmoothingQuality='high';rx.drawImage(sc,b.x0,b.y0,bw,bh,0,0,rw,48);
+    const rd=rx.getImageData(0,0,rw,48).data,rf=new Float32Array(3*48*rw);for(let j=0;j<48*rw;j++)for(let c=0;c<3;c++)rf[c*48*rw+j]=(rd[j*4+c]/255-.5)/.5;
+    const ro=await P.rec.run({[P.rec.inputNames[0]]:new ort.Tensor('float32',rf,[1,3,48,rw])}),out=ro[P.rec.outputNames[0]],T=out.dims[1],C=out.dims[2],a=out.data;
+    let prev=0,txt='',conf=0,n=0;for(let t=0;t<T;t++){let bi=0,bv=-1;for(let c=0;c<C;c++){const v=a[t*C+c];if(v>bv){bv=v;bi=c}}
+      if(bi!==0&&bi!==prev){txt+=P.keys[bi]||'';conf+=bv;n++}prev=bi}
+    if(txt.trim())res.push({t:txt,c:n?conf/n*100:0,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1});if(onProg)onProg(.4+.6*(i+1)/boxes.length)}
+  /* boxes on the same printed line become one text line, left to right */
+  res.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const rows=[];
+  for(const r of res){const row=rows.find(R=>{const ov=Math.min(R.y1,r.y1)-Math.max(R.y0,r.y0);return ov>.5*Math.min(R.y1-R.y0,r.y1-r.y0)});
+    if(row){row.p.push(r);row.y0=Math.min(row.y0,r.y0);row.y1=Math.max(row.y1,r.y1)}else rows.push({p:[r],y0:r.y0,y1:r.y1})}
+  rows.sort((a,b)=>a.y0-b.y0);OCRC=new Map();
+  return rows.map(R=>{R.p.sort((a,b)=>a.x0-b.x0);const t=R.p.map(x=>x.t).join(' ');OCRC.set(t.replace(/\s+/g,' ').trim(),R.p.reduce((a,x)=>a+x.c,0)/R.p.length);return t}).join('\n')}
 let OCRC=new Map();/* line text to Tesseract confidence, used to pick which line to correct */
-async function ocrRead(src,onProg){const T=await loadTess(),c=ocrCanvas(src instanceof Blob?await prepReceipt(src):src);let w;
+async function ocrRead(src,onProg){if(!window.__noPP){try{const t=await ppRead(src,onProg);if(t&&t.replace(/\s/g,'').length>20)return t}catch(e){console.warn('paddle',e&&e.message)}}
+  return ocrTess(src,onProg)}
+async function ocrTess(src,onProg){const T=await loadTess(),c=ocrCanvas(src instanceof Blob?await prepReceipt(src):src);let w;
   try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error($t('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.'))}
   try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(c);OCRC=new Map((data&&data.lines||[]).map(l=>[String(l.text||'').replace(/\s+/g,' ').trim(),l.confidence]));return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
 /* Receipt text into lines. Amounts are whole tokens: grouped thousands (35.000, 35,000) or 3 to 7 digits, with
@@ -1287,7 +1332,7 @@ function parseReceipt(text){
   const PAY=/tunai|cash|bayar|payment|debit|kredit|credit|kartu|card|qris|ovo|gopay|\bdana\b|shopee\s*pay|linkaja|edc|transfer/i;
   const fixTok=t=>/^[(@-]?(rp\.?)?[\dOoDIl|SB.,]+[-)]?$/i.test(t)&&(t.match(/\d/g)||[]).length>=2?t.replace(/[OoD]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8'):t;
   const AT=/^([(@−-]*)(?:rp\.?)?@?(\d{1,3}(?:[.,]\d{3})+|\d{3,7})(?:[.,]\d{2})?(?:,-|\.-|-|\))?:?$/i;
-  const lc=[],lines=String(text||'').split(/\r?\n/).map(l=>{const n=l.replace(/(\d)[.,]\s+(\d{3})(?!\d)/g,'$1,$2').replace(/[_~`"'|]+/g,' ').replace(/\s+/g,' ').trim();if(n)lc.push(OCRC.get(l.replace(/\s+/g,' ').trim()));return n}).filter(Boolean);
+  const lc=[],lines=String(text||'').split(/\r?\n/).map(l=>{const n=l.replace(/^\*+\s*\d{0,2}\s*\+?\s*(?=\p{L})/u,'* ').replace(/[^A-Za-z\u00C0-\u024F\d\s.,:;@%()\-+*\/=×−]/g,' ').replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1 x ').replace(/(\d)\s*@\s*(?=\d)/g,'$1 @').replace(/(\d{4})(?=\d{1,2}:\d{2})/g,'$1 ').replace(/(\p{L})(?=\d+%)/gu,'$1 ').replace(/(\d)[.,]+\s*(\d{3})(?!\d)/g,'$1,$2').replace(/[_~`"'|]+/g,' ').replace(/\s+/g,' ').trim();if(n)lc.push(OCRC.get(l.replace(/\s+/g,' ').trim()));return n}).filter(Boolean);
   let place='',date='',total=0,grand=false,subtotal=0,discount=0,discSum=0,service=0,tax=0,paid=0,change=0,pending='';const items=[],fees=[];
   for(let li=0;li<lines.length;li++){const ln=lines[li];
     const dm=ln.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?!\d)/);
@@ -1325,7 +1370,7 @@ function parseReceipt(text){
       if(q*u!==l){if(l%q===0&&dropOne(u,l/q))u=l/q;else if(dropOne(l,q*u))l=q*u}
       it.unit_price=u;it.line_total=l;if(qty)it.prefer='unit'}else if(qty>1&&(at===1||mark&&!/[a-z]{2,}/i.test(words.slice(String(qty).length)))){it.unit_price=last}else it.line_total=last;
     items.push(it)}
-  if(total&&subtotal&&total<subtotal)total=0;
+  if(total&&subtotal&&total<subtotal-(discSum||discount)-99)total=0;
   /* the printed subtotal is the check: when the items miss it by one misread digit (78.000 read as 18.000), put it right */
   if(subtotal&&items.length){const sum=()=>items.reduce((a,i)=>a+(i.line_total!=null?i.line_total:(i.unit_price||0)*i.qty),0),diff=subtotal-sum();
     if(diff){const CONF={'0':'68','1':'74','2':'7','3':'8','4':'19','5':'69','6':'058','7':'12','8':'036','9':'45'},hits=[];
@@ -1334,6 +1379,10 @@ function parseReceipt(text){
       const ok=hits.length===1?hits:hits.filter(h=>items[h[0]].cf!=null).sort((a,b)=>items[a[0]].cf-items[b[0]].cf).filter((h,i,A)=>i===0&&(A.length<2||items[A[1][0]].cf-items[h[0]].cf>=3));
       if(ok.length)items[ok[0][0]].line_total=ok[0][1]}}
   items.forEach(i=>delete i.cf);
+  /* receipts round the grand total (241.285 printed as 241.300): keep that small step as its own line so the totals match */
+  if(total&&items.length){const sm=items.reduce((a,i)=>a+(i.line_total!=null?i.line_total:(i.unit_price||0)*i.qty),0),ct=sm-(discSum||discount)+service+tax+fees.reduce((a,f)=>a+f.amount,0),d=total-ct;
+    if(d&&Math.abs(d)<100&&sm)fees.push({name:$t('Pembulatan'),amount:d})}
+
   return{place,date,items,subtotal,discount:discSum||discount,service,tax,fees,total,paid,change}}
 function scanPreview(r,ocrUsed){
   const sub=r.items.reduce((a,i)=>a+i.qty*i.price,0),ct=sub-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
