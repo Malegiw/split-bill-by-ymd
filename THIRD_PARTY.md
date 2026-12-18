@@ -76,6 +76,12 @@ Photo scanning without an API key loads, from the jsDelivr npm CDN at scan time 
 - `@gutenye/ocr-models` (MIT), which packages the PP-OCRv4 text detection and recognition models of PaddleOCR (Apache-2.0, PaddlePaddle authors)
 - tesseract.js (Apache-2.0), as the fallback reader
 
+## Design rules read from
+
+- Hallmark (nutlope/hallmark, MIT): the floor gates, checked with its sloplint.
+- unslop (heydamir/unslop, CC BY 4.0, credit Damir Sokolovsky): the nine passes (spacing, colour, icons, copy, type, layout, details, visuals, motion) and the 4px spacing scale.
+- Astryx (meta/astryx, MIT), Hairline (lucasmarkes/hairline, MIT) and 21st.dev: read for theming by CSS variables and hairline weight; no code from them is included.
+
 ## Design references
 
 The layout and motion follow the published guidance of Arc (uiarc.dev) and patterns from beUI (beui.dev), including the shared highlight that glides between the buttons of the action tray (Arc floating button group). No source code from either is included.
