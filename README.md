@@ -25,7 +25,7 @@ App bagi tagihan dalam satu halaman. Isi siapa saja yang ikut, tandai siapa maka
 | GitHub Pages (setelah diaktifkan) | https://malegiw.github.io/split-bill-by-ymd/ |
 | Lokal | buka `index.html` di browser |
 
-Di GitHub Pages dan lokal, scan memakai AI Claude kalau kamu menyimpan kunci API sendiri (dikirim langsung dari browser ke api.anthropic.com, biaya masuk ke akun API kamu). Tanpa kunci, struk dibaca di perangkat dengan PaddleOCR (onnxruntime-web, model PP-OCRv4; unduhan sekitar 30 MB sekali, lalu di-cache browser). Kalau itu gagal dimuat, dipakai Tesseract.js. Riwayat tersimpan di browser.
+Di GitHub Pages dan lokal, scan memakai AI Claude kalau kamu menyimpan kunci API sendiri (dikirim langsung dari browser ke api.anthropic.com, biaya masuk ke akun API kamu). Tanpa kunci, struk dibaca di perangkat: foto diluruskan dari arah tulisannya, tiap baris dibaca model PP-OCRv6 yang dilatih pada struk Indonesia (`@nota-kit/models`, lewat onnxruntime-web), lalu angka dicocokkan dengan subtotal, total, tunai dan kembalian. Unduhan sekitar 10 MB sekali, lalu tersimpan di browser. Fotonya tidak dikirim ke mana pun. Kalau pembaca itu gagal dimuat, dipakai Tesseract.js. Riwayat tersimpan di browser.
 
 ## Struktur
 

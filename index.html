@@ -348,10 +348,26 @@ button.ckr{cursor:pointer}
 .shot::after{content:"";position:absolute;left:0;right:0;height:36%;top:0;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--accent) 35%,transparent));border-bottom:2px solid var(--accent);animation:scan 1.5s var(--ease-out) infinite}
 @keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(280%)}}
 .shim{color:var(--text-muted);font-weight:500}
-.spv{margin-top:16px}
-.spv p{margin:0 0 8px}
-.spl{font:400 14px/1.6 var(--font-mono);font-variant-numeric:tabular-nums;border-top:1px dashed var(--border-strong);padding-top:8px;margin-top:8px;display:grid;gap:1px}
-.spl .t{font-weight:500}
+.mbox.rev .drop{padding:12px 16px;grid-template-columns:auto 1fr;justify-items:start;text-align:left;margin-top:16px}.mbox.rev .drop small,.mbox.rev .mdesc,.mbox.rev .byok{display:none}
+.scanning .pb{margin:12px 0 4px}.sc-pc{color:var(--text-muted);font-size:13px;font-variant-numeric:tabular-nums}
+.sc{margin-top:16px;display:grid;gap:12px}
+.sc h4{margin:4px 0 -4px;font:500 14px/1.4 var(--font-body)}.sc h4 small{color:var(--text-muted);font-size:13px;font-weight:400;margin-left:4px}
+.sc-st{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:var(--r-control);background:var(--surface-muted);font-size:14px}
+.sc-st svg{width:20px;height:20px;flex:none}.sc-st b{font-weight:500}.sc-st p{margin:4px 0 0;color:var(--text-secondary);font-size:13px}
+.sc-st.ok svg{color:var(--success)}.sc-st.bad svg,.sc-st.bad b{color:var(--danger)}
+.sc-top{display:grid;grid-template-columns:minmax(0,1fr) 164px;gap:12px;margin-top:8px}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) 96px 40px;gap:4px;align-items:center;padding:4px 0}
+.srow .in,.sx .in{height:40px;border-width:1px;border-color:transparent;background:var(--surface-muted);border-radius:12px;padding:0 12px}
+.srow .in:hover,.sx .in:hover{border-color:var(--border-strong)}
+.srow [data-sf=qty]{padding:0 4px;text-align:center}.srow [data-sf=sum],.sx .in{text-align:right;font-variant-numeric:tabular-nums}
+.srow .iconbtn{width:40px;height:40px}
+.sc-bad{display:grid;gap:12px}.sc-b{padding:8px;border:1px solid var(--border-strong);border-radius:var(--r-panel)}
+.sc-img{display:block;width:100%;height:auto;max-height:112px;object-fit:contain;object-position:left center;border-radius:14px;background:var(--white)}
+.srow+.sc-img{margin:4px 0 8px}.sc-b .srow{padding:8px 0 0}.sc-b .iconbtn{background:var(--ink);color:var(--on-ink);border-radius:12px}
+.sc-ex{border-top:1px dashed var(--border-strong);padding-top:12px;display:grid;gap:4px}
+.sx{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:12px;font-size:14px;color:var(--text-secondary);min-height:40px}
+.sx.t{color:var(--foreground);font-weight:500}.sx.t span:last-child{text-align:right;padding-right:12px;font-variant-numeric:tabular-nums}
+.sc-go{position:sticky;bottom:-24px;margin:0 -24px -24px;padding:12px 24px 24px;background:var(--surface);border-top:1px solid var(--border)}
 .err{color:var(--danger);font-size:14px;margin:12px 0 0}
 .okm{color:var(--success);font-size:14px;margin:12px 0 0}
 .byok{margin-top:16px;border-top:1px solid var(--border);padding-top:8px}
@@ -424,6 +440,7 @@ body{padding-bottom:88px}
 .fee{grid-template-columns:minmax(0,1fr) auto 36px}
 .fee .fn{grid-column:1/-1}.fee .u{grid-column:1/-1}
 .in,.f input,.f select,.pp input,#p-new{font-size:16px}
+.sc-top{grid-template-columns:minmax(0,1fr) 152px;gap:8px}.sc-top input{padding:0 12px}.srow .in{padding:0 8px}.srow [data-sf=qty]{padding:0}.sc-go{bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:0 -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))}.sc-go .btn{flex:1 1 auto;padding:0 12px}
 .modal{place-items:end stretch;padding:0}
 .mbox{width:100%;max-height:88dvh;border-radius:var(--r-surface) var(--r-surface) 0 0;padding:28px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .42s var(--ease-out)}
 .mbox::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;border-radius:2px;background:var(--border-strong);transform:translateX(-50%)}
@@ -564,7 +581,7 @@ let LANG=(()=>{try{return JSON.parse(localStorage.getItem('sbymd-lang'))==='en'?
 const many=(n,one,more)=>n===1?one:more;
 const EN={
 'Ini contoh data. Tekan Baru untuk mulai bill sendiri.':'This is sample data. Press New to start your own bill.',
-'Scan struk':'Scan receipt','Riwayat':'History','Baru':'New','Suara':'Sound','Tema':'Theme','Aksi':'Actions','Ganti ke mode terang':'Switch to light mode','Ganti ke mode gelap':'Switch to dark mode','Bahasa':'Language',
+'Scan struk':'Scan receipt','Riwayat':'History','Baru':'New','Suara':'Sound','Scan foto lain':'Scan another photo','Fotonya tetap di perangkat ini.':'The photo stays on this device.','Menyiapkan pembaca':'Getting the reader ready','Pertama kali mengunduh sekitar 10 MB, setelah itu tersimpan di browser ini.':'The first time downloads about 10 MB, after that it stays in this browser.','Mencari tulisan di foto':'Finding the text in the photo','Membaca baris struk':'Reading the receipt lines','Melihat sekali lagi lebih dekat':'Taking a second, closer look','Struk dibaca langsung di perangkat ini, tanpa kunci API, dan fotonya tidak dikirim ke mana pun. Foto miring atau terbalik tidak masalah, asal tulisannya terlihat jelas.':'The receipt is read right on this device, with no API key, and the photo is not sent anywhere. A tilted or upside down photo is fine as long as the print is clear.','Potongan foto baris ini':'Photo strip of this line','Harga baris':'Line total','Sudah benar':'This is right','Nama item':'Item name','Jumlah':'Quantity','Item':'Items','Item lain':'Other items','Perlu dilihat':'Needs a look','Total di struk tidak terbaca':'The printed total could not be read','Isi total yang tercetak di bawah untuk mencocokkan.':'Enter the printed total below to check the sum.','Total cocok, {n} baris perlu dilihat':v=>many(v.n,'Total matches, 1 line needs a look',`Total matches, ${v.n} lines need a look`),'Bandingkan dengan potongan fotonya, lalu tekan centang.':'Compare it with the photo strip, then tap the check.','Cocok dengan total di struk':'Matches the printed total','Kurang {d} dari total di struk':'{d} short of the printed total','Lebih {d} dari total di struk':'{d} over the printed total','Cek baris yang ditandai dulu.':'Check the marked lines first.','Cek harga tiap baris, atau tambah item yang terlewat.':'Check each price, or add an item that was missed.','Tema':'Theme','Aksi':'Actions','Ganti ke mode terang':'Switch to light mode','Ganti ke mode gelap':'Switch to dark mode','Bahasa':'Language',
 'Efek suara nyala. Ketuk untuk mematikan.':'Sound effects on. Tap to turn off.','Efek suara mati. Ketuk untuk menyalakan.':'Sound effects off. Tap to turn on.',
 'Isi bill':'Bill details','Acara':'Event','Muncul di struk dan pesan WhatsApp.':'Shown on the receipt and in WhatsApp messages.',
 'Nama acara':'Event name','Makan malam tim':'Team dinner','Tempat':'Place','Nama resto atau toko':'Restaurant or shop name','Tanggal':'Date',
@@ -1025,7 +1042,7 @@ function toast(title,opt){const o=opt===true?{undo:true}:(opt||{}),kind=o.kind||
   while(TST.list.length>3)tDismiss(TST.list[TST.list.length-1],true);
   const H=tLayout(true);el.style.transform=`translateY(${H-TH+24}px)`;el.style.opacity='0';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='';tLayout()}));tTimer(t)}
-function modal(html){$('#mbox').innerHTML=html;const m=$('#modal');m.classList.add('open');m.setAttribute('aria-hidden','false');setTimeout(()=>{const f=$('#mbox [data-focus]')||$('#mbox .btn')||$('#mbox button');f&&f.focus({preventScroll:true})},60)}
+function modal(html){$('#mbox').classList.remove('rev');$('#mbox').innerHTML=html;const m=$('#modal');m.classList.add('open');m.setAttribute('aria-hidden','false');setTimeout(()=>{const f=$('#mbox [data-focus]')||$('#mbox .btn')||$('#mbox button');f&&f.focus({preventScroll:true})},60)}
 function closeModal(){const m=$('#modal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
 const mhead=(t,d)=>`<div class="mh"><h3>${t}</h3><button class="iconbtn" data-act="close" aria-label="${$t('Tutup')}">${ic('x')}</button></div>${d?`<p class="mdesc">${d}</p>`:''}`;
 function nextColor(){const used=new Set(S.people.map(p=>p.color));return COLORS.find(c=>!used.has(c))||COLORS[S.people.length%COLORS.length]}
@@ -1216,7 +1233,7 @@ async function askAPI(blobs){const key=apiKey(),content=[];
     throw new Error(msg||$t('Gagal membaca struk.'))}}
 /* ── Scan readiness: in Claude the AI capability can take a few seconds to answer, so the sheet waits for it
    instead of showing a dead drop zone. Outside Claude (GitHub Pages, a local file) the receipt is read by
-   Claude with the person's own API key when one is saved, otherwise on the device with OCR (Tesseract.js). ── */
+   Claude with the person's own API key when one is saved, otherwise on the device (see On-device receipt reader). ── */
 let CAPS_SCAN=null,CAPS_SCAN_DONE=false;const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const AI_URL='https://claude.ai/artifact/D4HijvH7gXjy75kdVefNQf';
 const scanMode=()=>STORE.sample&&STORE.img?'claude':!IN_CLAUDE&&apiKey()?'api':'ocr';
@@ -1228,9 +1245,9 @@ function keyUI(){const k=apiKey();return k
 async function openScan(){
   if(IN_CLAUDE&&!CAPS_SCAN_DONE&&CAPS_SCAN){modal(mhead($t('Scan foto struk'))+`<p class="mdesc"><span class="shim">${$t('Menyiapkan scan AI')}</span></p>`);
     await Promise.race([CAPS_SCAN,new Promise(r=>setTimeout(r,10000))]);if(!$('#modal').classList.contains('open'))return}
-  const mode=scanMode();
+  const mode=scanMode();if(mode==='ocr')loadOCR().catch(()=>{});
   const desc=mode!=='ocr'?$t('Foto struk yang lurus, terang dan tidak terpotong. AI membaca menu, qty, harga, diskon, service, pajak dan total.')
-    :$t('Teks struk dibaca langsung di perangkat ini. Hasilnya perlu dicek lagi, terutama nama menu. Foto yang lurus, terang dan tidak terpotong.');
+    :$t('Struk dibaca langsung di perangkat ini, tanpa kunci API, dan fotonya tidak dikirim ke mana pun. Foto miring atau terbalik tidak masalah, asal tulisannya terlihat jelas.');
   const note=mode==='claude'?'':IN_CLAUDE?`<p class="mdesc" style="margin:12px 0 0">${$t('AI belum diizinkan di tampilan ini, jadi dipakai pembaca teks di perangkat.')}</p>`
     :`<details class="byok"${mode==='api'?' open':''}><summary>${$t('Scan pakai AI Claude dengan kunci API sendiri')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="byok">${keyUI()}</div></details>
      ${mode==='api'?'':`<p class="mdesc" style="margin:10px 0 0">${$t('Tanpa kunci? Buka {link} untuk scan dengan AI.',{link:`<a href="${AI_URL}" target="_blank" rel="noopener" style="color:var(--accent)">${$t('versi Claude')}</a>`})}</p>`}`;
@@ -1244,20 +1261,20 @@ async function doScan(file){
   if(scanBusy||!file)return;if(!/^image\//.test(file.type)&&!/\.(heic|heif)$/i.test(file.name||'')){toast($t('File harus berupa gambar'),{kind:'error'});return}
   const out=$('#scan-out');if(!out)return;scanBusy=true;SCAN=null;const url=URL.createObjectURL(file);
   const status=(t,sub)=>{const o=$('#scan-out');if(o)o.innerHTML=`<div class="scanning"><div class="shot"><img alt="${$t('Foto struk')}" src="${url}"></div><div><div class="shim">${esc(t)}</div><div style="color:var(--text-muted);font-size:13px;margin-top:4px">${esc(sub)}</div></div></div>`};
-  let ocrUsed=false;
-  try{let r=null,mode=scanMode(),c=null;status($t('Menyiapkan foto'),$t('Mencari struk dan meluruskan foto.'));
-    try{c=await prepReceipt(file)}catch(e){if(mode==='ocr')throw e}
-    if(mode!=='ocr'){status($t('Membaca struk dengan AI'),$t('Biasanya 15 sampai 60 detik.'));
+  const local=(p,step)=>{const o=$('#scan-out .pb i');const pc=Math.round(p*100);if(o)o.style.transform=`scaleX(${Math.max(.02,p)})`;const t=$('#scan-out .shim');if(t)t.textContent=step===2?$t('Melihat sekali lagi lebih dekat'):p<.3?$t('Menyiapkan pembaca'):p<.6?$t('Mencari tulisan di foto'):$t('Membaca baris struk');const u=$('#scan-out .sc-sub');if(u&&p>=.3)u.textContent=$t('Fotonya tetap di perangkat ini.');const n=$('#scan-out .sc-pc');if(n)n.textContent=pc+'%'};
+  const onDevice=async()=>{status($t('Menyiapkan pembaca'),$t('Pertama kali mengunduh sekitar 10 MB, setelah itu tersimpan di browser ini.'));const o=$('#scan-out .scanning>div:last-child');if(o&&o.children[1])o.children[1].className='sc-sub';if(o)o.insertAdjacentHTML('beforeend','<div class="pb"><i style="transform:scaleX(.02)"></i></div><small class="sc-pc"></small>');return readLocal(file,local)};
+  try{let r=null,mode=scanMode(),c=null;
+    if(mode!=='ocr'){status($t('Menyiapkan foto'),$t('Mencari struk dan meluruskan foto.'));try{c=await prepReceipt(file)}catch(e){}
+      status($t('Membaca struk dengan AI'),$t('Biasanya 15 sampai 60 detik.'));
       const blobs=c?await aiPieces(c,mode==='claude'?await maxPieces():4):[file];
       if(mode==='claude'){try{r=cleanScan(await ask(blobs))}catch(e){if(!(e&&/^(not_granted|images_unavailable|sampling_disabled|capability_disabled|not_declared)$/.test(e.code||'')))throw e}}else r=cleanScan(await askAPI(blobs))}
-    if(!r){ocrUsed=true;status($t('Membaca teks struk'),$t('Pertama kali perlu mengunduh pembaca teks, sekitar 5 MB.'));
-      const text=await ocrRead(c||file,pc=>status($t('Membaca teks struk'),Math.round(pc*100)+'%'));r=cleanScan(parseReceipt(text))}
+    if(!r)r=await onDevice();
     if(!r||!r.items.length)throw{message:$t('Tidak ada item yang terbaca. Coba foto lebih dekat, lurus dan terang.')};
-    SCAN=r;play('landed');const o=$('#scan-out');if(o)o.innerHTML=scanPreview(r,ocrUsed);
+    if(!$('#scan-out'))return;SCAN=scReady(r);play('landed');scDraw();$('#mbox').classList.add('rev');{const l=$('#drop b');if(l)l.textContent=$t('Scan foto lain')}$('#sc-st').scrollIntoView({block:'nearest'});
   }catch(e){const m=e&&e.code==='rate_limited'?$t('Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.'):(e&&e.message)||$t('Gagal membaca struk.');play('buzz');const o=$('#scan-out');if(o)o.innerHTML=`<p class="err">${esc(m)}</p>`}
   finally{scanBusy=false;setTimeout(()=>URL.revokeObjectURL(url),60000)}
 }
-/* OCR on the device: Tesseract.js, loaded only when a receipt is first scanned */
+/* Tesseract.js, loaded only when the main reader cannot start */
 let TESS=null;
 function loadTess(){return TESS||(TESS=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');
   sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error($t('Pembaca teks gagal dimuat.')));
@@ -1275,134 +1292,349 @@ function ocrCanvas(src){const k=Math.max(.5,Math.min(2.2,1300/src.width)),c=draw
     for(let i=0;i<w;i++){push(i);push(N-w+i)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
     while(sp){const p=st[--sp],i=p%w;q[p*4]=q[p*4+1]=q[p*4+2]=255;if(i>0)push(p-1);if(i<w-1)push(p+1);if(p>=w)push(p-w);if(p<N-w)push(p+w)}
     x.putImageData(d,0,0)}catch(e){}return c}
-/* PaddleOCR (PP-OCRv4 detector and recogniser, MIT-free Apache-2.0 models) run with onnxruntime-web: much steadier on
-   receipt print than Tesseract. Fetched from the npm CDN only when a photo is scanned, then kept by the browser. */
-const PPU={ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',m:'https://cdn.jsdelivr.net/npm/@gutenye/ocr-models@1.4.2/assets/'};
-let PPP=null;
-function loadPP(){return PPP||(PPP=(async()=>{
-  if(!window.ort)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PPU.ort+'ort.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('ort'));document.head.appendChild(sc)});
-  const ort=window.ort;ort.env.wasm.wasmPaths=PPU.ort;ort.env.wasm.numThreads=1;
-  const buf=async f=>{const r=await fetch(PPU.m+f);if(!r.ok)throw new Error(f);return new Uint8Array(await r.arrayBuffer())};
-  const[d,r,k]=await Promise.all([buf('ch_PP-OCRv4_det_infer.onnx'),buf('ch_PP-OCRv4_rec_infer.onnx'),fetch(PPU.m+'ppocr_keys_v1.txt').then(x=>x.text())]);
-  const o={executionProviders:['wasm'],graphOptimizationLevel:'all'};
-  return{ort,det:await ort.InferenceSession.create(d,o),rec:await ort.InferenceSession.create(r,o),keys:['',...k.split(/\r?\n/).filter(x=>x!==''),' ']}})().catch(e=>{PPP=null;throw e}))}
-/* Text boxes from the detector's probability map: connected blobs, grown a little because the map is the shrunk core of each line */
-function ppBoxes(pm,w,h,sx,sy){const th=.3,N=w*h,lab=new Int32Array(N),st=new Int32Array(N),out=[];
-  for(let p=0;p<N;p++){if(lab[p]||pm[p]<=th)continue;let x0=w,y0=h,x1=0,y1=0,n=0,sum=0,sp=0;st[sp++]=p;lab[p]=1;
-    while(sp){const q=st[--sp],x=q%w,y=(q-x)/w;n++;sum+=pm[q];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-      if(x>0&&!lab[q-1]&&pm[q-1]>th){lab[q-1]=1;st[sp++]=q-1}if(x<w-1&&!lab[q+1]&&pm[q+1]>th){lab[q+1]=1;st[sp++]=q+1}
-      if(y>0&&!lab[q-w]&&pm[q-w]>th){lab[q-w]=1;st[sp++]=q-w}if(y<h-1&&!lab[q+w]&&pm[q+w]>th){lab[q+w]=1;st[sp++]=q+w}}
-    const bw=x1-x0+1,bh=y1-y0+1;if(bw<3||bh<3||n<12||sum/n<.5)continue;
-    const d=bw*bh*1.6/(2*(bw+bh));out.push({x0:Math.max(0,(x0-d)*sx),y0:Math.max(0,(y0-d)*sy),x1:(x1+1+d)*sx,y1:(y1+1+d)*sy})}
+/* ══ On-device receipt reader ══
+   Finds the text in the photo, turns the photo upright from the text itself, reads every line, then puts the pieces
+   back on their printed rows. Runs on onnxruntime-web (WASM). Models: @nota-kit/models 0.1.0, PP-OCRv6 small tuned on
+   Indonesian receipts (Apache-2.0, Muhammad Luthfi Khusyasy and PaddlePaddle authors). About 10 MB on the first scan,
+   kept in this browser afterwards. */
+const OCRU={ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',m:'https://cdn.jsdelivr.net/npm/@nota-kit/models@0.1.0/'};
+const OCRCH='!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ';
+let OCRP=null;const tick=()=>new Promise(r=>setTimeout(r,0));
+/* the files are pinned by version and checked against their fingerprint before use; unpkg stands in when jsDelivr is unreachable */
+async function grab(url,onBytes,sum){try{return await grab1(url,onBytes,sum)}catch(e){return grab1(url.replace('https://cdn.jsdelivr.net/npm/','https://unpkg.com/'),onBytes,sum)}}
+async function grab1(url,onBytes,sum){let c=null;try{c=window.caches&&await caches.open('sbymd-ocr-1');const h=c&&await c.match(url);if(h){const b=await h.arrayBuffer();if(b.byteLength)return b}}catch(e){c=null}
+  const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);let b;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),ps=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ps.push(value);n+=value.length;if(onBytes)onBytes(n)}b=await new Blob(ps).arrayBuffer()}else b=await r.arrayBuffer();
+  if(sum&&window.crypto&&crypto.subtle){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==sum)throw new Error('sum')}
+  try{if(c)await c.put(url,new Response(b.slice(0)))}catch(e){}return b}
+function loadOCR(onProg){return OCRP||(OCRP=(async()=>{
+  if(!window.ort)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=OCRU.ort+'ort.wasm.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('ort'));document.head.appendChild(sc)});
+  const ort=window.ort,got=[0,0,0],all=17.1e6,on=i=>n=>{got[i]=n;if(onProg)onProg(Math.min(1,(got[0]+got[1]+got[2])/all))};
+  const[w,d,r]=await Promise.all([grab(OCRU.ort+'ort-wasm-simd-threaded.wasm',on(0),'207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea'),grab(OCRU.m+'det.onnx',on(1),'191b6dd2fb781f39039bde57b3812c56dbe82881212b9e2fa54bf0b7395d4b2e'),grab(OCRU.m+'rec.onnx',on(2),'0415eea365ac9ae2a330844571b287ed14d4c00df0215bb23badf5765b169d87')]);
+  ort.env.wasm.wasmBinary=w;ort.env.wasm.wasmPaths={mjs:OCRU.ort+'ort-wasm-simd-threaded.mjs',wasm:OCRU.ort+'ort-wasm-simd-threaded.wasm'};ort.env.wasm.numThreads=1;
+  const o={executionProviders:['wasm']};return{ort,det:await ort.InferenceSession.create(d,o),rec:await ort.InferenceSession.create(r,o)}})().catch(e=>{OCRP=null;throw e}))}
+/* smallest rectangle around a set of points, long side first */
+function minRect(P){P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const X=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),half=L=>{const h=[];for(const p of L){while(h.length>1&&X(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h};
+  const H=P.length<3?P:[...half(P),...half(P.slice().reverse())];let B=null;
+  for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)continue;const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+    for(const[x,y]of H){const u=x*ux+y*uy,v=y*ux-x*uy;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
+    const A=(u1-u0+1)*(v1-v0+1);if(!B||A<B.A)B={A,ux,uy,u0,u1,v0,v1}}
+  if(!B)return null;let{ux,uy,u0,u1,v0,v1}=B,w=u1-u0+1,h=v1-v0+1;const u=(u0+u1)/2,v=(v0+v1)/2,cx=u*ux-v*uy,cy=u*uy+v*ux;let a=Math.atan2(uy,ux);
+  if(h>w){[w,h]=[h,w];a+=Math.PI/2}while(a>Math.PI/2)a-=Math.PI;while(a<=-Math.PI/2)a+=Math.PI;return{cx,cy,w,h,a}}
+/* text boxes in one part of a canvas; the network marks the core of each line, so boxes are grown back afterwards */
+async function detPart(P,cv,sx,sy,sw,sh,k){const W=Math.max(32,Math.round(sw*k/32)*32),H=Math.max(32,Math.round(sh*k/32)*32),c=cnv(W,H),x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';x.drawImage(cv,sx,sy,sw,sh,0,0,W,H);const d=x.getImageData(0,0,W,H).data,n=W*H,f=new Float32Array(3*n);c.width=c.height=0;
+  for(let i=0;i<n;i++){f[i]=d[i*4+2]/127.5-1;f[n+i]=d[i*4+1]/127.5-1;f[2*n+i]=d[i*4]/127.5-1}
+  const o=await P.det.run({[P.det.inputNames[0]]:new P.ort.Tensor('float32',f,[1,3,H,W])}),pm=o[P.det.outputNames[0]].data,T=.3,seen=new Uint8Array(n),st=new Int32Array(n),out=[];
+  for(let s=0;s<n;s++){if(seen[s]||pm[s]<=T)continue;let sp=0,cnt=0,sum=0;const L=new Map();st[sp++]=s;seen[s]=1;
+    while(sp){const q=st[--sp],px=q%W,py=(q-px)/W,r=L.get(py);cnt++;sum+=pm[q];if(r){if(px<r[0])r[0]=px;if(px>r[1])r[1]=px}else L.set(py,[px,px]);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const p=Y*W+X;if(!seen[p]&&pm[p]>T){seen[p]=1;st[sp++]=p}}}
+    if(cnt<10||sum/cnt<.55)continue;const pts=[];for(const[y,[a,b]]of L)pts.push([a,y],[b,y]);const r=minRect(pts);if(!r||r.h<2.5)continue;
+    const g=r.w*r.h*1.6/(2*(r.w+r.h)),fx=sw/W,fy=sh/H;out.push({cx:sx+(r.cx+.5)*fx,cy:sy+(r.cy+.5)*fy,w:(r.w+2*g)*fx,h:(r.h+2*g)*fy,a:r.a})}
   return out}
-async function ppRead(src,onProg){
-  const P=await loadPP(),ort=P.ort;if(onProg)onProg(.05);
-  let img=src instanceof Blob?await prepReceipt(src):src;
-  /* detector input: width about 960, both sides multiples of 32 */
-  const k=Math.min(1.6,960/img.width),dw=Math.max(32,Math.round(img.width*k/32)*32),dh=Math.min(3840,Math.max(32,Math.round(img.height*k/32)*32));
-  const dc=drawTo(img,dw,dh),dd=dc.getContext('2d',{willReadFrequently:true}).getImageData(0,0,dw,dh).data,M=[.485,.456,.406],SD=[.229,.224,.225],f=new Float32Array(3*dw*dh);
-  for(let i=0;i<dw*dh;i++)for(let c=0;c<3;c++)f[c*dw*dh+i]=(dd[i*4+c]/255-M[c])/SD[c];
-  const o=await P.det.run({[P.det.inputNames[0]]:new ort.Tensor('float32',f,[1,3,dh,dw])});if(onProg)onProg(.4);
-  const pm=o[P.det.outputNames[0]].data,boxes=ppBoxes(pm,dw,dh,img.width/dw,img.height/dh).filter(b=>b.x1-b.x0>6&&b.y1-b.y0>6);
-  const sc=img.getContext?img:drawTo(img,img.width,img.height),cx=sc.getContext('2d',{willReadFrequently:true}),res=[];
-  for(let i=0;i<boxes.length;i++){const b=boxes[i],bw=Math.round(b.x1-b.x0),bh=Math.round(b.y1-b.y0),rw=Math.min(1200,Math.max(16,Math.round(48*bw/bh))),rc=cnv(rw,48),rx=rc.getContext('2d');
-    rx.fillStyle='#fff';rx.fillRect(0,0,rw,48);rx.imageSmoothingQuality='high';rx.drawImage(sc,b.x0,b.y0,bw,bh,0,0,rw,48);
-    const rd=rx.getImageData(0,0,rw,48).data,rf=new Float32Array(3*48*rw);for(let j=0;j<48*rw;j++)for(let c=0;c<3;c++)rf[c*48*rw+j]=(rd[j*4+c]/255-.5)/.5;
-    const ro=await P.rec.run({[P.rec.inputNames[0]]:new ort.Tensor('float32',rf,[1,3,48,rw])}),out=ro[P.rec.outputNames[0]],T=out.dims[1],C=out.dims[2],a=out.data;
-    let prev=0,txt='',conf=0,n=0;for(let t=0;t<T;t++){let bi=0,bv=-1;for(let c=0;c<C;c++){const v=a[t*C+c];if(v>bv){bv=v;bi=c}}
-      if(bi!==0&&bi!==prev){txt+=P.keys[bi]||'';conf+=bv;n++}prev=bi}
-    if(txt.trim())res.push({t:txt,c:n?conf/n*100:0,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1});if(onProg)onProg(.4+.6*(i+1)/boxes.length)}
-  /* boxes on the same printed line become one text line, left to right */
-  res.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const rows=[];
-  for(const r of res){const row=rows.find(R=>{const ov=Math.min(R.y1,r.y1)-Math.max(R.y0,r.y0);return ov>.5*Math.min(R.y1-R.y0,r.y1-r.y0)});
-    if(row){row.p.push(r);row.y0=Math.min(row.y0,r.y0);row.y1=Math.max(row.y1,r.y1)}else rows.push({p:[r],y0:r.y0,y1:r.y1})}
-  rows.sort((a,b)=>a.y0-b.y0);OCRC=new Map();
-  return rows.map(R=>{R.p.sort((a,b)=>a.x0-b.x0);const t=R.p.map(x=>x.t).join(' ');OCRC.set(t.replace(/\s+/g,' ').trim(),R.p.reduce((a,x)=>a+x.c,0)/R.p.length);return t}).join('\n')}
-let OCRC=new Map();/* line text to Tesseract confidence, used to pick which line to correct */
-async function ocrRead(src,onProg){if(!window.__noPP){try{const t=await ppRead(src,onProg);if(t&&t.replace(/\s/g,'').length>20)return t}catch(e){console.warn('paddle',e&&e.message)}}
-  return ocrTess(src,onProg)}
-async function ocrTess(src,onProg){const T=await loadTess(),c=ocrCanvas(src instanceof Blob?await prepReceipt(src):src);let w;
+/* tall receipts go through in overlapping parts; a line belongs to the part whose own zone holds its middle */
+async function detAll(P,cv,k,onProg){const W=cv.width,H=cv.height,th=Math.max(256,Math.floor(1.55e6/(W*k)/k)),ov=Math.round(140/k);if(H<=th*1.15)return detPart(P,cv,0,0,W,H,k);
+  const n=Math.ceil((H-ov)/(th-ov)),step=(H-th)/(n-1),out=[];for(let i=0;i<n;i++){const y=Math.round(i*step),lo=i?y+(th-step)/2:-1e9,hi=i<n-1?y+step+(th-step)/2:1e9;
+    for(const b of await detPart(P,cv,0,y,W,Math.min(th,H-y),k))if(b.cy>=lo&&b.cy<hi)out.push(b);if(onProg)onProg((i+1)/n);await tick()}
+  return out}
+const RC={c:null,x:null};
+/* read one box: characters with their place on the line and the runner-up readings of each */
+async function recBox(P,cv,b,flip){const LH=48,MAXW=480;if(!RC.c){RC.c=cnv(MAXW,LH);RC.x=RC.c.getContext('2d',{willReadFrequently:true})}
+  const W=Math.min(MAXW,Math.max(16,Math.round(b.w*LH/b.h))),x=RC.x;x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,MAXW,LH);x.imageSmoothingQuality='high';
+  x.translate(W/2,LH/2);x.scale(W/b.w,LH/b.h);x.rotate(-b.a+(flip?Math.PI:0));const m=Math.hypot(b.w,b.h)/2+4,x0=Math.max(0,Math.floor(b.cx-m)),y0=Math.max(0,Math.floor(b.cy-m)),x1=Math.min(cv.width,Math.ceil(b.cx+m)),y1=Math.min(cv.height,Math.ceil(b.cy+m));
+  if(x1<=x0||y1<=y0)return null;x.drawImage(cv,x0,y0,x1-x0,y1-y0,x0-b.cx,y0-b.cy,x1-x0,y1-y0);
+  const d=x.getImageData(0,0,W,LH).data,n=W*LH,f=new Float32Array(3*n);for(let i=0;i<n;i++)f[i]=f[n+i]=f[2*n+i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/127.5-1;
+  const o=await P.rec.run({[P.rec.inputNames[0]]:new P.ort.Tensor('float32',f,[1,3,LH,W])}),y=o[P.rec.outputNames[0]],TT=y.dims[1],C=y.dims[2],v=y.data,ch=[];let prev=0;
+  for(let t=0;t<TT;t++){const q=t*C;let k=0;for(let c=1;c<C;c++)if(v[q+c]>v[q+k])k=c;
+    if(k&&(k!==prev||!ch.length))ch.push({c:OCRCH[k-1],p:0,t0:t,t1:t,a:{}});if(k){const h=ch[ch.length-1];h.t1=t;const pk=Math.exp(v[q+k]);if(pk>h.p)h.p=pk;
+      for(let c=0;c<C;c++)if(c!==k){const pc=Math.exp(v[q+c]);if(pc>.002){const s=c?OCRCH[c-1]:'';if(!(h.a[s]>=pc))h.a[s]=pc}}}prev=k}
+  while(ch.length&&ch[0].c===' ')ch.shift();while(ch.length&&ch[ch.length-1].c===' ')ch.pop();if(!ch.length)return null;
+  for(const h of ch){h.x=((h.t0+h.t1)/2+.5)/TT;h.p=+h.p.toFixed(3);h.a=Object.entries(h.a).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,p])=>[s,+p.toFixed(4)]);delete h.t0;delete h.t1}
+  return{ch,s:ch.map(h=>h.c).join(''),p:ch.reduce((a,h)=>a+h.p,0)/ch.length}}
+const med=A=>{if(!A.length)return 0;const s=A.slice().sort((a,b)=>a-b);return s[s.length>>1]};
+/* direction of the text, from the long boxes */
+function textAngle(B){const L=B.filter(b=>b.w>2.2*b.h);if(!L.length)return 0;let best=0,bs=-1;for(let i=-90;i<90;i+=2){const a=i*Math.PI/180;let s=0;for(const b of L){let d=Math.abs(b.a-a);d=Math.min(d,Math.PI-d);if(d<.09)s+=b.w*(1-d/.09)}if(s>bs){bs=s;best=a}}
+  const near=L.map(b=>{let d=b.a-best;while(d>Math.PI/2)d-=Math.PI;while(d<-Math.PI/2)d+=Math.PI;return[d,b.w]}).filter(([d])=>Math.abs(d)<.12);let sw=0,sd=0;for(const[d,w]of near){sw+=w;sd+=d*w}return best+(sw?sd/sw:0)}
+/* the receipt is the biggest group of lines that sit near each other; signs and other papers around it drop out */
+function mainGroup(B){const n=B.length,id=B.map((_,i)=>i),f=i=>{while(id[i]!==i)i=id[i]=id[id[i]];return i},H=med(B.map(b=>b.h)),a0=textAngle(B),c0=Math.cos(-a0),s0=Math.sin(-a0);
+  const ext=B.map(b=>{const u=b.cx*c0-b.cy*s0,v=b.cx*s0+b.cy*c0,d=b.a-a0,c=Math.abs(Math.cos(d)),s=Math.abs(Math.sin(d)),ex=(b.w*c+b.h*s)/2,ey=(b.w*s+b.h*c)/2;return[u-ex,v-ey,u+ex,v+ey]});
+  /* near each other, or far apart but on the same printed row: names left, prices right */
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=ext[i],b=ext[j],dx=Math.max(0,a[0]-b[2],b[0]-a[2]),dy=Math.max(0,a[1]-b[3],b[1]-a[3]),big=Math.max(H,Math.min(B[i].h,B[j].h)),lap=Math.min(a[3],b[3])-Math.max(a[1],b[1]);
+    if(Math.hypot(dx,dy)<big*5.5||lap>.55*Math.min(a[3]-a[1],b[3]-b[1])&&dx<big*20)id[f(i)]=f(j)}
+  const S={};B.forEach((b,i)=>{const r=f(i);(S[r]=S[r]||[]).push(b)});const G=Object.values(S).sort((a,b)=>b.reduce((s,x)=>s+x.w*x.h,0)-a.reduce((s,x)=>s+x.w*x.h,0));return G[0]||[]}
+/* photo to upright boxes. The text itself says where the receipt is and how it is turned, so no edge of the paper is needed */
+async function findText(P,big,onProg,hi){
+  const M=Math.max(big.width,big.height),lo=Math.min(1.6,640/Math.min(big.width,big.height));let k1=Math.max(Math.min(1,(hi?1472:960)/M),lo),B=await detAll(P,big,k1);
+  /* print too small to find at that size: look again closer */
+  if(k1<1&&(B.length<6||med(B.map(b=>b.h))*k1<13)){k1=Math.min(1,(hi?1920:1600)/M);B=await detAll(P,big,k1)}if(onProg)onProg(.35);await tick();
+  if(!B.length)return{cv:big,B};const G=mainGroup(B);let a=textAngle(G);
+  /* sideways or upside down: read a few lines both ways and keep the way that reads better */
+  const probe=G.filter(b=>b.w>3*b.h).sort((x,y)=>y.w-x.w).slice(0,7);
+  if(probe.length>1){let up=0,dn=0;for(const q of probe){let e=q.a-a;while(e>Math.PI/2)e-=Math.PI;while(e<-Math.PI/2)e+=Math.PI;const b={...q,a:a+e},u=await recBox(P,big,b,false),d=await recBox(P,big,b,true);up+=u?u.p*Math.min(12,u.s.length):0;dn+=d?d.p*Math.min(12,d.s.length):0}
+    if(dn>up*1.08)a+=Math.PI}
+  if(onProg)onProg(.45);await tick();
+  const c=Math.cos(-a),s=Math.sin(-a);let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;for(const b of G){const u=b.cx*c-b.cy*s,v=b.cx*s+b.cy*c;X0=Math.min(X0,u-b.w/2);X1=Math.max(X1,u+b.w/2);Y0=Math.min(Y0,v-b.h/2);Y1=Math.max(Y1,v+b.h/2)}
+  const mh=med(G.map(b=>b.h)),mg=mh*2.2;X0-=mg;X1+=mg;Y0-=mg*1.5;Y1+=mg*1.5;
+  /* lines end up about 46 px tall, as far as canvas memory on a phone allows */
+  const w=X1-X0,h=Y1-Y0,k=Math.min(3,46/mh,3600/Math.max(w,h),Math.sqrt(9e6/(w*h))),cv=cnv(w*k,h*k),x=cv.getContext('2d',{willReadFrequently:false});x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';
+  x.scale(k,k);x.translate(-X0,-Y0);x.rotate(-a);x.drawImage(big,0,0);
+  const kd=Math.min(1,(hi?34:24)/(mh*k));let R=await detAll(P,cv,Math.max(kd,Math.min(1,704/cv.width)),p=>onProg&&onProg(.45+.2*p));if(R.length<G.length*.6)R=G.map(b=>{const u=b.cx*c-b.cy*s,v=b.cx*s+b.cy*c;let d=b.a-a;while(d>Math.PI/2)d-=Math.PI;while(d<-Math.PI/2)d+=Math.PI;return{cx:(u-X0)*k,cy:(v-Y0)*k,w:b.w*k,h:b.h*k,a:d}});
+  return{cv,B:R}}
+/* boxes back onto printed rows: follow the slope of the lines around each box, which changes over a bent or slanted receipt */
+function rowsOf(L,W,H){if(!L.length)return[];const A=L.filter(b=>b.w>2.2*b.h&&Math.abs(b.a)<.45),N=4,vec=(x,y)=>{const u=x/W-.5,v=y/H-.5;return[1,v,u,u*v]};let p=[0,0,0,0];
+  if(A.length>=3){let w=A.map(b=>b.w);for(let it=0;it<5;it++){const M=[0,1,2,3].map(q=>[0,1,2,3].map(z=>q===z?(q?(q===3?.05:.03)*W:1e-6):0)),r=[0,0,0,0];A.forEach((b,i)=>{const v=vec(b.cx,b.cy),s=Math.tan(b.a);for(let q=0;q<N;q++){r[q]+=w[i]*v[q]*s;for(let z=0;z<N;z++)M[q][z]+=w[i]*v[q]*v[z]}});
+      for(let q=0;q<N;q++){let m=q;for(let z=q+1;z<N;z++)if(Math.abs(M[z][q])>Math.abs(M[m][q]))m=z;[M[q],M[m]]=[M[m],M[q]];[r[q],r[m]]=[r[m],r[q]];for(let z=0;z<N;z++)if(z!==q){const f=M[z][q]/M[q][q];for(let y=q;y<N;y++)M[z][y]-=f*M[q][y];r[z]-=f*r[q]}}
+      p=r.map((v,q)=>v/M[q][q]);w=A.map(b=>{const e=Math.abs(Math.tan(b.a)-vec(b.cx,b.cy).reduce((a,v,q)=>a+v*p[q],0));return b.w/(1+(e/.03)**2)})}}
+  const g=(x,y)=>vec(x,y).reduce((a,v,q)=>a+v*p[q],0),mh=med(L.map(b=>b.h))||20,sg=Math.max(.05*H,2.5*mh),sx=.22*W,rs=A.map(b=>[b.cy,Math.max(-.15,Math.min(.15,Math.tan(b.a)-g(b.cx,b.cy))),b.w,b.cx]);
+  /* near the row in question, what its neighbours lean beyond the overall trend counts most */
+  const sl=(x,y)=>{let sw=W*.35,sd=0;for(const[cy,d,w,cx]of rs){const u=(cy-y)/sg,v=(cx-x)/sx;if(u>-3&&u<3&&v>-3&&v<3){const q=w*Math.exp(-(u*u+v*v)/2);sw+=q;sd+=q*d}}return g(x,y)+sd/sw},
+    at=(b,x)=>{const n=Math.min(6,1+Math.floor(Math.abs(x-b.cx)/(W*.08))),d=(x-b.cx)/n;let y=b.cy;for(let i=0;i<n;i++)y+=d*sl(b.cx+d*(i+.5),y);return y};
+  const O=L.slice().sort((a,b)=>at(a,W/2)-at(b,W/2)),R=[];
+  for(const b of O){let best=null,bd=1e9;for(const r of R.slice(-6)){let m=null,dm=1e9;for(const q of r){const d=Math.max(0,Math.abs(q.cx-b.cx)-(q.w+b.w)/2);if(d<dm){dm=d;m=q}}
+      if(r.some(q=>Math.min(q.cx+q.w/2,b.cx+b.w/2)-Math.max(q.cx-q.w/2,b.cx-b.w/2)>.5*Math.min(q.w,b.w)))continue;
+      const xm=(m.cx+b.cx)/2,dy=Math.abs(at(b,xm)-at(m,xm)),lim=.5*Math.min(m.h,b.h)+.1*Math.abs(m.h-b.h);if(dy<lim&&dy<bd){bd=dy;best=r}}
+    if(best)best.push(b);else R.push([b])}
+  return R.map(r=>{r.sort((a,b)=>a.cx-b.cx);return{y:r.reduce((s,b)=>s+at(b,W/2)*b.w,0)/r.reduce((s,b)=>s+b.w,0),h:med(r.map(b=>b.h)),p:r}}).sort((a,b)=>a.y-b.y)}
+/* whole reader: photo to rows of characters, each with its x position and runner-up readings */
+async function readRows(file,onProg,hi){const pg=p=>onProg&&onProg(p),P=await loadOCR(p=>pg(p*.3));pg(.3);
+  const img=await loadImg(file),W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;if(!W||!H)throw new Error($t('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.'));
+  const k=Math.min(1,4032/Math.max(W,H),Math.sqrt(12.4e6/(W*H))),big=drawTo(img,W*k,H*k);await tick();
+  const{cv,B}=await findText(P,big,p=>pg(.3+p*.45),hi);if(cv!==big)big.width=big.height=0;const L=[];
+  /* a lone tall digit is found lying down: stand it up */
+  for(const b of B)if(Math.abs(b.a)>.78&&b.w<2*b.h){[b.w,b.h]=[b.h,b.w];b.a-=Math.sign(b.a)*Math.PI/2}
+  /* top to bottom, and stop once the total and payment lines are well behind: what follows is thanks and phone numbers */
+  const Q=rowsOf(B.filter(b=>b.h>=8&&Math.abs(b.a)<=.7),cv.width,cv.height),nb=Q.reduce((a,r)=>a+r.p.length,0);let done=0,last=-1;
+  for(let i=0;i<Q.length;i++){let t='';for(const b of Q[i].p){const r=await recBox(P,cv,b,false);if(r){L.push({...b,...r});t+=' '+r.s}if(++done%4===0){pg(.55+.4*done/nb);await tick()}}
+    if(/total|jumlah|tagihan|\bdue\b/i.test(t)&&/\d[.,]\d{3}/.test(t)||last>=0&&/tunai|cash|bayar|kembali|change|qris|debit|kredit|card|pay|pajak|tax|ppn|pb1|serv|disc|disk/i.test(t))last=i;if(last>=0&&i-last>=6)break}
+  /* ruled lines are kept apart so they cannot pull words onto the wrong row */
+  const rule=b=>/^[-=_.*~\s:]+$/.test(b.s)&&b.s.length>1,rows=[...rowsOf(L.filter(b=>!rule(b)),cv.width,cv.height),...rowsOf(L.filter(rule),cv.width,cv.height)].sort((a,b)=>a.y-b.y);pg(.96);
+  return{W:cv.width,H:cv.height,cv,rows:rows.map(r=>({y:r.y,h:r.h,box:[Math.min(...r.p.map(b=>b.cx-b.w/2)),Math.min(...r.p.map(b=>b.cy-b.h/2-Math.abs(Math.sin(b.a))*b.w/2)),Math.max(...r.p.map(b=>b.cx+b.w/2)),Math.max(...r.p.map(b=>b.cy+b.h/2+Math.abs(Math.sin(b.a))*b.w/2))],
+    ch:r.p.flatMap((b,j)=>[...(j?[{c:' ',p:1,x:b.cx-b.w/2,a:[],gap:1}]:[]),...b.ch.map(h=>({...h,x:b.cx-b.w/2+h.x*b.w}))])}))}}
+/* Fallback when the reader above cannot start (very old browser, blocked download): Tesseract, in the same shape */
+async function tessRows(src,onProg){const T=await loadTess(),c=ocrCanvas(await prepReceipt(src));let w;
   try{w=await T.createWorker('ind',1,{logger:m=>{if(m&&m.status==='recognizing text'&&onProg)onProg(m.progress||0)}})}catch(e){throw new Error($t('Pembaca teks tidak bisa dijalankan di tampilan ini. Buka lewat browser biasa atau isi manual.'))}
-  try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(c);OCRC=new Map((data&&data.lines||[]).map(l=>[String(l.text||'').replace(/\s+/g,' ').trim(),l.confidence]));return data&&data.text||''}finally{try{await w.terminate()}catch(e){}}}
-/* Receipt text into lines. Amounts are whole tokens: grouped thousands (35.000, 35,000) or 3 to 7 digits, with
-   OCR slips like O for 0 fixed; a number glued to a unit (600ML) or a product code at the start is not a price.
-   A line with two amounts is unit price then line total; qty sits at the start, before an x or @, or on its own
-   line under the item name. */
-function dropOne(a,b){const A=String(a),B=String(b);if(A.length!==B.length+1)return false;for(let i=0;i<A.length;i++)if(A.slice(0,i)+A.slice(i+1)===B)return true;return false}
-function parseReceipt(text){
-  const tc=x=>x.toLowerCase().replace(/(^|[\s(\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
-  const IGN=/meja|table|kasir|cashier|waiter|pelayan|nota|no\.?\s*(struk|bill|trx|transaksi|order)|telp|tel\b|phone|hp\b|npwp|jl\.|jalan|terima\s*kasih|thank|welcome|selamat|wifi|password|member\s*(id|no)|poin|point|jumlah\s*item|total\s*item|total\s*qty|qty\s*total|kembali|change/i;
-  const PAY=/tunai|cash|bayar|payment|debit|kredit|credit|kartu|card|qris|ovo|gopay|\bdana\b|shopee\s*pay|linkaja|edc|transfer/i;
-  const fixTok=t=>/^[(@-]?(rp\.?)?[\dOoDIl|SB.,]+[-)]?$/i.test(t)&&(t.match(/\d/g)||[]).length>=2?t.replace(/[OoD]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8'):t;
-  const AT=/^([(@−-]*)(?:rp\.?)?@?(\d{1,3}(?:[.,]\d{3})+|\d{3,7})(?:[.,]\d{2})?(?:,-|\.-|-|\))?:?$/i;
-  const lc=[],lines=String(text||'').split(/\r?\n/).map(l=>{const n=l.replace(/^\*+\s*\d{0,2}\s*\+?\s*(?=\p{L})/u,'* ').replace(/[^A-Za-z\u00C0-\u024F\d\s.,:;@%()\-+*\/=×−]/g,' ').replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1 x ').replace(/(\d)\s*@\s*(?=\d)/g,'$1 @').replace(/(\d{4})(?=\d{1,2}:\d{2})/g,'$1 ').replace(/(\p{L})(?=\d+%)/gu,'$1 ').replace(/(\d)[.,]+\s*(\d{3})(?!\d)/g,'$1,$2').replace(/[_~`"'|]+/g,' ').replace(/\s+/g,' ').trim();if(n)lc.push(OCRC.get(l.replace(/\s+/g,' ').trim()));return n}).filter(Boolean);
-  let place='',date='',total=0,grand=false,subtotal=0,discount=0,discSum=0,service=0,tax=0,paid=0,change=0,pending='';const items=[],fees=[];
-  for(let li=0;li<lines.length;li++){const ln=lines[li];
-    const dm=ln.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?!\d)/);
-    if(dm){const dd=+dm[1],mm=+dm[2],yy=+dm[3]<100?2000+ +dm[3]:+dm[3];if(mm>=1&&mm<=12&&dd>=1&&dd<=31&&yy>=2000&&yy<=2100){if(!date)date=`${yy}-${pad(mm)}-${pad(dd)}`;continue}}
-    if(/^\W*\d{1,2}[:.]\d{2}(:\d{2})?\W*$/.test(ln))continue;
-    const toks=ln.replace(/\s*:\s*/g,' : ').split(' ').filter(Boolean).map(fixTok),am=[],neg=[],rest=[];let at=false;
-    toks.forEach((t,i)=>{const m=t.match(AT),v=m?parseInt(m[2].replace(/[.,]/g,''),10):0;
-      if(m&&v>=100&&v<1e9&&!(i===0&&/[a-z]{2,}/i.test(toks[1]||'')&&!/[.,]/.test(m[2]))){am.push(v);neg.push(/[−(-]/.test(m[1])||/-$/.test(t)&&!/,-$|\.-$/.test(t));if(/@/.test(t)||/^@$/.test(toks[i-1]||''))at=am.length;}else rest.push(t)});
-    const low=ln.toLowerCase(),words=rest.join(' ').replace(/^[^\p{L}\d@]+|[^\p{L}\d%)]+$/gu,'').replace(/\s+/g,' ').trim();
-    if(!am.length){const pw=ln.split(' '),pg=pw.filter(t=>/^\p{L}{3,}$/u.test(t));
-      if(!place&&pg.length&&pg.length/pw.length>=.6&&pg.join('').length>=5&&!/[:|]/.test(ln)&&!IGN.test(low)&&!PAY.test(low)){place=tc(pw.slice(pw.findIndex(t=>/^\p{L}{3,}$/u.test(t))).join(' ')).slice(0,60);continue}
-      if(/[a-z]{2,}/i.test(ln)&&!IGN.test(low)&&!PAY.test(low)&&!/^[-=*.\s]+$/.test(ln))pending=words.replace(/[:=]+$/,'').trim();continue}
-    const last=am[am.length-1];
-    if(/(^|\s)0(?:[.,]0+)?$/.test(ln)&&!/total|sub/i.test(low)){pending='';continue}
-    if(/sub\s*-?\s*tot|harga\s*jual|total\s*harga|jumlah\s*harga/i.test(low)){subtotal=last;pending='';continue}
-    if(/(total|jml|jumlah)\s*(diskon|disc|discount|hemat|potongan|promo)/i.test(low)){discSum=last;pending='';continue}
-    if(/diskon|discount|\bdisc\b|promo|potongan|voucher|hemat/i.test(low)){discount+=last;pending='';continue}
-    if(/service|servis|\bsvc\b|\bs\.?\s?c\b|layanan/i.test(low)){service+=last;pending='';continue}
-    if(/pajak|\btax\b|pb\s?1|\bpb\b|\bppn\b|pbjt|\bvat\b/i.test(low)){if(!/incl|termasuk|dpp/i.test(low))tax+=last;pending='';continue}
-    if(/kembali|change/i.test(low)){change=last;pending='';continue}
-    if(/grand\s*total|\btotal\b|tagihan|jumlah\s*bayar/i.test(low)&&!IGN.test(low)){const gr=/grand/i.test(low);if(gr||!grand&&!total||!grand&&!PAY.test(low))total=last;grand=grand||gr;pending='';continue}
-    if(PAY.test(low)){if(!paid)paid=last;pending='';continue}
-    if(IGN.test(low)){pending='';continue}
-    if(/ongkir|ongkos|delivery|pengiriman|biaya|packag|kemasan|\badmin\b|pembulatan|rounding|\btip\b/i.test(low)){fees.push({name:tc(words.replace(/[:=]/g,' ').trim()||$t('Biaya lain')).slice(0,40),amount:neg[neg.length-1]?-last:last});pending='';continue}
-    if(neg[neg.length-1]){discount+=last;pending='';continue}
-    let qty=0,name=words,mark=false;const lead=name.match(/^(\d{1,3})\s*([xX×*]+|pcs|@)?(?:\s+|$)/),tail=name.match(/(?:^|\s)(\d{1,3})\s*([xX×*]+|pcs)?$/);
-    if(lead){qty=+lead[1];mark=!!lead[2]&&!/pcs/i.test(lead[2]);name=name.slice(lead[0].length)}else if(tail&&am.length){qty=+tail[1];mark=!!tail[2]&&!/pcs/i.test(tail[2]);name=name.slice(0,name.length-tail[0].length)}
-    if(!qty){const xm=name.match(/(?:^|\s)[xX×]\s*(\d{1,3})(?:\s|$)/);if(xm){qty=+xm[1];name=name.replace(xm[0],' ')}}
-    name=name.replace(/(^|\s)0(?=[A-Za-z])/g,'$1O').replace(/(^|\s)([xX×*]+|@|rp\.?|=|:|-|\+)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();
-    if(/^[*xX]{1,2}\s/.test(ln))name=name.replace(/^\d{1,2}\s+(?=\p{L})/u,'');
-    if(!/[a-z]{2,}/i.test(name))name=pending||'';pending='';if(!name)name='Item';
-    const it={name:tc(name).slice(0,60),qty:qty||1,cf:lc[li]};
-    if(am.length>=2){let u=am[am.length-2],l=last;const q=qty||Math.round(l/u)||1;
-      /* one digit too many on either side, like @ read as 6 (@3.500 to 63.500) or 70.000 read as 710.000 */
-      if(q*u!==l){if(l%q===0&&dropOne(u,l/q))u=l/q;else if(dropOne(l,q*u))l=q*u}
-      it.unit_price=u;it.line_total=l;if(qty)it.prefer='unit'}else if(qty>1&&(at===1||mark&&!/[a-z]{2,}/i.test(words.slice(String(qty).length)))){it.unit_price=last}else it.line_total=last;
+  try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(c),rows=((data&&data.lines)||[]).map(l=>({y:(l.bbox.y0+l.bbox.y1)/2,h:l.bbox.y1-l.bbox.y0,box:[l.bbox.x0,l.bbox.y0,l.bbox.x1,l.bbox.y1],
+    ch:(l.words||[]).flatMap((q,j)=>{const t=[...String(q.text||'')],n=t.length||1,p=(q.confidence||0)/100;return[...(j?[{c:' ',p:1,x:q.bbox.x0,a:[]}]:[]),...t.map((c,i)=>({c,p,a:[],x:q.bbox.x0+(q.bbox.x1-q.bbox.x0)*(i+.5)/n}))]})})).filter(l=>l.ch.length);
+    return{W:c.width,H:c.height,cv:c,rows}}finally{try{await w.terminate()}catch(e){}}}
+/* ══ Rows to bill ══
+   Every printed amount keeps the runner-up readings of its digits. The receipt is then solved as a sum: items, discounts,
+   service, tax and rounding must meet the printed total (or cash minus change). When they do not, the cheapest set of
+   changes that makes them meet is used, and whatever cannot be settled is marked for the person to look at. */
+/* letters a thermal print makes easy to confuse; beras and bebas, bayam and bayar are not among them */
+const LOOKS=['o0qdceu','l1i|tfjr','s5g8b3e','nmhk','aeou','vyuw','pfr','z2'];
+const ONEEDIT=(a,b)=>{if(a===b)return true;if(a.length!==b.length){if(b.length<7||Math.abs(a.length-b.length)>1)return false;const[s,l]=a.length<b.length?[a,b]:[b,a];let i=0;while(i<s.length&&s[i]===l[i])i++;return s.slice(i)===l.slice(i+1)}
+  if(b.length<5)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&(++d>1||!LOOKS.some(g=>g.includes(a[i])&&g.includes(b[i]))))return false;return true};
+const NOTKW=new Set(['bayam','charge','marga','baker','bakar','karya','total','local','harga','kopi']);
+const KW={sub:['subtotal','sub total','sub tot','subttl','total harga','jumlah harga','sub'],
+  round:['pembulatan','rounding','round','adjustment','selisih'],
+  info:['hemat','anda hemat','total hemat','saving','tot disc','you save','saved'],
+  disc:['diskon','discount','disc','disk','voucher','potongan','promo','cashback','vcr','rabat'],
+  svc:['service','servis','svc','serv','service charge','svc chrg','layanan','sc','s charge','srv'],
+  tax:['pajak','tax','pb1','pbi','pbl','pb','ppn','pbjt','vat','pjk','pajak resto'],
+  total:['grand total','total','grandtotal','ttl','tagihan','jumlah','jumlah bayar','due','amount due','nett','netto','total bayar','total belanja','totalbelanja'],
+  change:['kembali','kembalian','change','change due','kmbl','kbl','sisa'],
+  pay:['tunai','cash','bayar','payment','pembayaran','debit','kredit','credit','card','kartu','qris','gopay','ovo','dana','shopeepay','linkaja','edc','transfer','tender','tendered','mandiri','bca','bni','bri','cimb','visa','mastercard','paid','dibayar','pay','emoney','flazz','brizzi','non tunai'],
+  fee:['ongkir','ongkos','delivery','pengiriman','packaging','kemasan','takeaway charge','admin','biaya','tip','platform','bungkus'],
+  bad:['dpp','bkp','nbkp','harga jual','kena pajak','poin','point','points','member','bebas ppn','cukai']};
+const META=/npwp|telp|\btel\b|\btlp|phone|\bhp\b|\bjl\b|\bjln\b|jalan |kasir|cashier|waiter|pelayan|server|meja|table|\bpax\b|guest|\bnota\b|struk|receipt|rcpt|order|invoice|\btrx|transaksi|wifi|password|\bpass\b|www|http|\.com|\.co\.|@\w+\.|instagram|whatsapp|tanggal|\btgl\b|\bdate\b|\btime\b|waktu|\bjam\b|bill no|check no|\bbon\b|dine.?in|take.?away|terima kasih|terimakasih|thank|selamat|welcome|layanan|konsumen|\bpos\b|penjualan|pelanggan|customer|sales no|sales type|\bmode\b|\bjenis\b|\bnomor\b|\bno\b\s*[.:#]|barang yang|dibeli|ditukar|dikembalikan|\bkota\b|\bkec\b|\bkab\b|kode pemb|referensi|closed|copy|reprint|printed|cetak|kritik|saran|\bsms\b/i;
+const HEADC=/^(qty|jml|jumlah|banyak|harga|price|item|items|nama|barang|produk|menu|deskripsi|description|desc|total|amount|unit|satuan|subtotal|no|hrg|ket|@|product|amt|u\/?p|goods|code|kode)$/i;
+const UNITW=/^(pcs|pc|btl|bks|bos|ikt|kg|gr|g|gram|ltr|lt|l|ml|pack|pck|pk|dus|box|set|porsi|cup|gls|glas|gelas|bh|buah|lbr|sak|rp|idr|x|ea|unit|kaleng|klg|sct|rtg|ball|can|bag|roll|pasang|psg)\.?$/i;
+const MONTHS={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,aug:8,agt:8,ags:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+const nbg=s=>{const d=(s.match(/\d/g)||[]).length,l=(s.match(/[A-Za-z]/g)||[]).length;if(!/\d[.,]|[.,]\d/.test(s))return d>=3&&/^\d+[Oo]+\d*$/.test(s)?s.replace(/[Oo]/g,'0'):s;return d&&d>=l*1.5?s.replace(/[OoDQ]/g,'0').replace(/[Il|!]/g,'1').replace(/[Ss]/g,'5').replace(/B/g,'8').replace(/Z/g,'2'):s};
+/* one token as a number: g grouped thousands, p plain digits, d decimal, i small whole number */
+function numTok(s){let t=s.replace(/^[^\w(\-–+.,]+|[:;=*'"`]+$/g,''),neg=false;t=t.replace(/^(rp|idr)[.:]?/i,'');const par=/^[(\[]/.test(t)||/[)\]]$/.test(t);t=t.replace(/^[(\[]+|[)\]]+$/g,'').replace(/^(rp|idr)[.:]?/i,'');
+  if(/^[-–−]/.test(t)){neg=true;t=t.slice(1)}else if(/\d-$/.test(t)&&!/[.,]-$/.test(t)){neg=true}t=t.replace(/^\+/,'').replace(/[.,]?-+$/,'').replace(/^(rp|idr)[.:]?/i,'').replace(/^[.,]+|[.,]+$/g,'');t=nbg(t.replace(/(\d[.,])[0OoDQnuUaeCc]{3}(?![A-Za-z0-9])/g,'$1000'));if(!/^\d[\d.,]*$/.test(t))return null;if(par)neg=true;
+  const g=t.match(/^(\d{1,3}(?:[.,]\d{3})+)(?:[.,]\d{1,2})?$/);if(g)return{v:+g[1].replace(/[.,]/g,''),k:'g',neg};
+  let m;if((m=t.match(/^(\d{4,8})(?:[.,]\d{2})?$/)))return{v:+m[1],k:'p',neg};if((m=t.match(/^\d{1,3}$/)))return{v:+t,k:'i',neg};
+  if((m=t.match(/^(\d{1,3})[.,](\d{1,2})$/)))return{v:+(m[1]+'.'+m[2]),k:'d',neg};
+  if((m=t.match(/^(\d{1,3})[.,](\d{3})(\d)$/)))return{v:+(m[1]+m[2]),k:'g',neg,odd:1};
+  const z=t.replace(/[.,]/g,'');if(/[.,]/.test(t)&&z.length>=4&&z.length<=8)return{v:+z,k:'g',neg,odd:1};return null}
+function rowTokens(r){const T=[];let cur=null;for(const h of r.ch){if(h.c===' '){cur=null;continue}if(!cur){cur={ch:[]};T.push(cur)}cur.ch.push(h)}
+  const S=t=>t.ch.map(h=>h.c).join('');
+  for(let i=0;i<T.length-1;i++){const a=S(T[i]),b=S(T[i+1]),near=T[i+1].ch[0].x-T[i].ch[T[i].ch.length-1].x<r.h*2.2;
+    if(near&&(/\d[.,]$/.test(a)&&/^[\dOo]{3}(?![\d])/.test(b)||/(^|\D)\d{1,3}$/.test(a)&&/^[.,][\dOo]{3}(?!\d)/.test(b)||/\d[.,][\dOo]{1,2}$/.test(a)&&/^[\dOo]{1,2}$/.test(b)&&a.match(/[\dOo]*$/)[0].length+b.length===3)){T[i].ch.push(...T[i+1].ch);T.splice(i+1,1);i--}}
+  const out=[],cut=(t,n)=>[{ch:t.ch.slice(0,n)},{ch:t.ch.slice(n)}];
+  const add=t=>{const s=S(t);let m;if(!s)return;
+    if(s.length>1&&/^[@=:#]/.test(s)&&/[\dA-Za-z(]/.test(s[1])){const[a,b]=cut(t,1);out.push(a);return add(b)}
+    if((m=s.match(/^(\d{1,3}(?:[.,]\d{1,3})?)([xX×*])(?=[@\dRr(])/))){const[a,b]=cut(t,m[1].length),[x,c]=cut(b,1);out.push(a,x);return add(c)}
+    if((m=s.match(/^(\d{1,3}(?:[.,]\d{1,3})?)([xX×])$/))||(m=s.match(/^([xX×])(\d{1,3})$/))){const[a,b]=cut(t,m[1].length);out.push(a,b);return}
+    if((m=s.match(/^(.*\d)([=@])(.+)$/))&&!/[A-Za-z]{2}/.test(m[1])){const[a,b]=cut(t,m[1].length);add(a);return add(b)}
+    if((m=s.match(/^(rp|idr)[.:]?(?=[\d(-])/i))){const[a,b]=cut(t,m[0].length);out.push(a);return add(b)}
+    if((m=s.match(/^(\d{6,})#?(?=[A-Za-z#])/))){const[a,b]=cut(t,m[0].length);out.push(a);return add(b)}
+    if((m=s.match(/^([A-Za-z]{3,}[:=.]*)(?=\d{1,3}[.,]\d{3}\D*$)/))){const[a,b]=cut(t,m[1].length);out.push(a);return add(b)}
+    out.push(t)};
+  if(T.length>1&&/^[lI|!i]$/.test(S(T[0]))&&/^[A-Za-z]{2}/.test(S(T[1])))T[0].ch[0]={...T[0].ch[0],c:'1'};
+  T.forEach(add);
+  const R=out.filter(t=>t.ch.length).map(t=>{const s=S(t),n=numTok(s);return{s,n,ch:t.ch,x0:t.ch[0].x,x1:t.ch[t.ch.length-1].x,p:Math.min(...t.ch.map(h=>h.p))}});
+  /* a shelf code in front of a name (0732 CABE RAWIT) is not an amount */
+  if(R.length>1&&/^\d{4,}[.)#:]?$/.test(R[0].s)&&/^[("']?[A-Za-z]{2,}/.test(R[1].s)&&!UNITW.test(R[1].s)){R[0].n=null;R[0].code=1}return R}
+/* other values a printed amount could have, with the price of believing each */
+const MIX={0:'689',1:'74',2:'7',3:'859',4:'19',5:'6398',6:'0589',7:'12',8:'0369',9:'0458'};
+function altVals(t){if(!t||!t.n)return[];const O=new Map(),s=t.ch.map(h=>h.c).join(''),base=t.n.v,put=(str,c)=>{const n=numTok(str);if(n&&n.v!==base&&n.v>0&&!(O.get(n.v)<=c))O.set(n.v,c)};
+  t.ch.forEach((h,i)=>{if(!/[\dOoIlSB]/.test(h.c))return;const seen={};for(const[a,p]of h.a){if(a&&!/\d/.test(a))continue;seen[a]=1;put(s.slice(0,i)+a+s.slice(i+1),Math.max(.4,Math.log((h.p+.001)/(p+.0005))))}
+    for(const a of MIX[h.c]||'')if(!seen[a])put(s.slice(0,i)+a+s.slice(i+1),6.5+(h.p>.98?1:0));if(h.p<.6)put(s.slice(0,i)+s.slice(i+1),4)});
+  if(t.n.odd){const z=s.replace(/\D/g,'');for(let i=0;i<z.length;i++)O.set(+(z.slice(0,i)+z.slice(i+1)),Math.min(O.get(+(z.slice(0,i)+z.slice(i+1)))||9,1.5))}
+  O.delete(0);return[...O].map(([v,c])=>({v,c})).sort((a,b)=>a.c-b.c).slice(0,24)}
+function rowClass(T,low){const w=low.replace(/[^a-z0-9%&]+/g,' ').trim().split(' ').map(x=>/[a-z]/.test(x)?x.replace(/0/g,'o').replace(/^1|1(?=[a-z])/g,'l').replace(/5/g,'s'):x),raw=low.replace(/[^a-z0-9%&]+/g,' ').trim().split(' '),z=w.join('');
+  const hit=k=>KW[k].some(e=>{if(e.includes(' '))return(' '+w.join(' ')+' ').includes(' '+e+' ')||e.length>=8&&z.includes(e.replace(/ /g,''));if(raw.includes(e))return true;if(e.length>=8&&z.includes(e))return true;return w.some(x=>x===e||!NOTKW.has(x)&&e.length>=5&&ONEEDIT(x,e))});
+  return{w,raw,hit}}
+function caseName(s){const L=s.replace(/[^A-Za-z]/g,'');return L.length>3&&L===L.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-\/&+.])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):s}
+const cleanName=s=>caseName(s.replace(/^\d{3,6}\s?-\s?(?=[A-Za-z])/,'').replace(/^[\s#*+\-–>.:,;=~_'"|\/]+|[\s#*\-–>:,;=~_'"|\/(]+$/g,'').replace(/\s+/g,' ').trim()).slice(0,60);
+function findDate(s){let m;const ok=(d,mo,y)=>{y=+y;if(y<100)y+=2000;d=+d;mo=+mo;if(mo>12&&d<=12)[d,mo]=[mo,d];return y>=2000&&y<=2100&&mo>=1&&mo<=12&&d>=1&&d<=31?`${y}-${pad(mo)}-${pad(d)}`:''};
+  if((m=s.match(/(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/)))return ok(m[3],m[2],m[1]);
+  if((m=s.match(/(?:^|\D)(\d{1,2})\s?[-\/.]\s?(\d{1,2})\s?[-\/.]\s?(20\d{2}|\d{2})(?!\d)/)))return ok(m[1],m[2],m[3]);
+  if((m=s.match(/(?:^|\D)(\d{1,2})[\s\-\/]?([A-Za-z]{3})[a-z]*[\s\-\/',.]*(20\d{2}|\d{2})(?!\d)/))&&MONTHS[m[2].toLowerCase()])return ok(m[1],MONTHS[m[2].toLowerCase()],m[3]);return''}
+function parseRows(scan){const W=scan.W,H=scan.H,Rw=scan.rows.map((r,i)=>{const T=rowTokens(r),s=T.map(t=>t.s).join(' ');return{i,y:r.y,h:r.h,T,s,low:s.toLowerCase(),p:r.ch.reduce((a,h)=>a+h.p,0)/Math.max(1,r.ch.length)}}).filter(r=>r.T.length);
+  const pitch=med(Rw.slice(1).map((r,i)=>r.y-Rw[i].y).filter(d=>d>4))||30,money=t=>t&&t.n&&(t.n.k==='g'||t.n.k==='p');
+  /* the price column: the right edge most amounts share, allowed to lean a little */
+  const E=[];for(const r of Rw){for(let q=r.T.length-1;q>=Math.max(0,r.T.length-2);q--){const t=r.T[q];if(money(t)){if(t.n.k==='g'||r.T.length>1)E.push([r.y/H,t.x1,t.n.k==='g'?1:.5]);break}if(t.s.length>2)break}}
+  let RC0=W,RC1=0,bs=-1;for(const a of E)for(const b of E){const dy=b[0]-a[0],s=Math.abs(dy)<.08?0:(b[1]-a[1])/dy;if(Math.abs(s)>.25*W)continue;let sc=0;for(const e of E){const d=Math.abs(e[1]-(a[1]+s*(e[0]-a[0])));if(d<.05*W)sc+=e[2]*(1-d/(.05*W)*.5)}sc+=a[1]/W*.6-Math.abs(s)/W;if(sc>bs){bs=sc;RC1=s;RC0=a[1]-s*a[0]}}
+  const colAt=y=>RC0+RC1*y/H,inCol=(t,y,w=.085)=>Math.abs(t.x1-colAt(y))<w*W;
+  const al=E.filter(e=>Math.abs(e[1]-colAt(e[0]*H))<.085*W),grouped=al.filter(e=>e[2]===1).length>=al.length*.6;
+  let pendAt=0,date='',dw=0,zone=0,pend=[],place=null,label='';const items=[],opt=[],ch=[],subs=[],tots=[],pays=[],changes=[],seen=[];
+  const lastMoney=r=>{for(let q=r.T.length-1;q>=0;q--){if(money(r.T[q]))return r.T[q]}return null};
+  const pendName=()=>{const L=pend.filter(q=>!/^[>*+\-(~]/.test(q.s)&&pend[pend.length-1].i-q.i<3).slice(-2);if(L.length)pendAt=L[0].i;return L.map(q=>q.nm).join(' ')};
+  const wrapL=(()=>{const c={};for(const r of Rw)if(!r.T.some(money)&&r.s.length>9)c[r.s.length]=(c[r.s.length]||0)+1;let b=0;for(const k in c)if(c[k]>=3&&+k>b)b=+k;return b})();
+  for(const r of Rw){const{T,s,low}=r;
+    if((s.match(/[-=_.*~—]/g)||[]).length>=s.replace(/ /g,'').length*.7){pend=[];continue}
+    const dt=findDate(s);if(dt){const w=/pkp|pengukuhan/.test(low)?0:/\d{1,2}[:.]\d{2}/.test(s.replace(/\d+[\/.\-]\d+[\/.\-]\d+/,''))?2:1;if(w>dw){date=dt;dw=w}if(!T.some(t=>money(t)&&t.n.k==='g'&&inCol(t,r.y))||/\d{1,2}[:.]\d{2}/.test(s)&&zone!==0){pend=[];label='';if(!items.length)zone=0;continue}}
+    const hc=T.filter(t=>HEADC.test(t.s.replace(/[^A-Za-z@\/]/g,''))).length;if(hc>=2&&hc>=T.length*.5&&zone<2&&!T.some(t=>t.n)){pend=[];items.length=opt.length=ch.length=subs.length=0;zone=1;continue}
+    const C=rowClass(T,low),lt=T[T.length-1],sm=lt.n&&lt.n.k==='i'&&lt.n.v>=50&&lt.n.v%25===0&&T.length>1&&inCol(lt,r.y,.05)&&(T.length>2&&T[T.length-2].n?T.some((t,a)=>t.n&&a<T.length-1&&t.n.v*(T[T.length-2].n.v)===lt.n.v||T[T.length-2].n.v===lt.n.v):al.length>2&&/[A-Za-z]{3}/.test(s)&&lt.x0-T[T.length-2].x1>r.h*1.3)?lt:null,lm=sm||lastMoney(r),zero=!lm&&lt.n&&lt.n.v===0&&inCol(lt,r.y,.1),letters=(s.match(/[A-Za-z]/g)||[]).length,
+      lead=T[0].n&&T[0].n.k==='i'&&T[0].n.v>0&&T.length>1,triple=(()=>{const N=T.filter(t=>t.n);if(N.length<3)return false;const[a,b,c]=N.slice(-3).map(t=>t.n.v);return b>=25&&c>=50&&a>0&&a<1000&&Math.abs(a*b-c)<=1})();
+    const dup=lm&&T.length>2&&money(T[T.length-2])&&T[T.length-2].n.v===lm.n.v;
+    let k='';if(!(dup&&!items.length&&letters>5&&!C.hit('total')&&!C.hit('sub'))&&!(lead&&letters>3&&lm&&inCol(lm,r.y)&&!C.hit('total')&&!C.hit('sub')&&!C.hit('disc'))&&!(triple&&!C.hit('total')&&!C.hit('sub')))
+      k=C.hit('bad')?'bad':C.hit('change')&&!C.raw.includes('charge')?'change':C.hit('sub')?'sub':C.hit('round')?'round':C.hit('info')?'info':C.hit('disc')?'disc':C.hit('total')?'total':C.hit('svc')?'svc':C.hit('tax')?'tax':C.hit('fee')?'fee':C.hit('pay')?'pay':'';
+    if(k==='total'&&/disc|disk|potong/.test(low))k='info';if(k==='total'&&C.hit('pay')&&!/total/.test(low))k='pay';if(k==='svc'&&!C.raw.some(x=>/serv|svc|srv|layanan/.test(x))&&!(/\d\s*%/.test(s)||T.length<=2))k='';if(k==='svc'&&/konsumen|pelanggan/.test(low))k='bad';
+    if(k==='pay'&&!zone&&!lm)k='';
+    if(!k&&label&&lm&&letters<3){k=label}label='';if(!k&&lm&&/^\W*\d{1,3}\s*(produk|items?|menu)\b/.test(low)&&items.length&&!triple&&!dup)k='sub';
+    if(k){const v=lm?lm.n.v:0,neg=lm&&lm.n.neg;
+      if(k==='bad'){pend=[];continue}
+      if(!lm&&!zero){if(k==='total'||k==='sub'||k==='change'){if(k==='total'&&!T.some(t=>t.n))label=k;pend=[];if(k==='change'&&lt.n&&lt.n.k==='i'&&lt.n.v>=50){changes.push({t:lt,v:lt.n.v});zone=2}else if(k!=='change'&&items.length&&!T.some(t=>t.n))zone=Math.max(zone,1);continue}
+        const small=k==='round'&&lt.n&&lt.n.k==='i'?lt:(k==='disc'||k==='tax'||k==='svc'||k==='fee')&&lt.n&&lt.n.k==='i'&&lt.n.v>=50&&inCol(lt,r.y,lt.n.neg?.3:.085)?lt:null;if(small){ch.push({k,t:small,v:small.n.v,neg:small.n.neg||/^[-–]/.test(small.s),r,after:zone>1,s:C});pend=[];continue}
+        if(k!=='pay'&&k!=='fee'&&k!=='disc'||zone>1||/%/.test(s)||k==='disc'&&lt.n&&lt.n.v===0){pend=[];continue}k='' /* a word like cash or promo in a name */}
+      else{pend=[];
+        if(k==='sub'){if(v)subs.push({t:lm,v});zone=Math.max(zone,1);continue}
+        if(k==='total'){const it=/item|qty|barang|produk|pcs|menu/.test(low);if(it&&lm.n.k!=='g'){continue}if(v)tots.push({t:lm,v,c:/grand|akhir|belanja|bayar|due|tagihan/.test(low)?0:it?.9:.4,r});if(items.length)zone=2;continue}
+        if(k==='change'){changes.push({t:lm,v});zone=2;continue}
+        if(k==='pay'){if(zero)continue;pays.push({t:lm,v});if(items.length)zone=2;continue}
+        if(zero)continue;ch.push({k,t:lm,v,neg,r,after:zone>1,s:C});continue}}
+    if(zone>1)continue;
+    const pair=triple||(()=>{const N=T.filter(t=>t.n);for(let a=0;a+2<N.length;a++)if(money(N[a])&&N[a+1].n.k==='i'&&N[a+1].n.v*N[a].n.v===N[a+2].n.v)return true;return false})(),pr=lm&&(inCol(lm,r.y)||pair)?lm:null;
+    if(META.test(s)&&!triple&&!(pr&&(lead||zone===1||items.length)&&!/\d{6}|:\s*\d/.test(s))){pend=[];continue}
+    if(/\+?\d[\d\s\-]{8,}/.test(s)&&!pr){pend=[];continue}
+    if(/^\W*\d{1,2}[:.]\d{2}([:.]\d{2})?\W*$/.test(s))continue;
+    /* an item line, or part of one */
+    const P=pr||lm,B=P?T.slice(0,T.indexOf(P)):zero?T.slice(0,-1):T.slice();let q=0,u=0,dec=false,ut=null;const used=new Set();
+    if(B.length&&(B[0].code||/^\d{6,}$/.test(B[0].s.replace(/[#:]/g,''))))used.add(B[0]);
+    const isX=t=>t&&/^[xX×*]$/.test(t.s),isAt=t=>t&&/^[@#]$/.test(t.s),skip=t=>t&&(isAt(t)||/^(rp|idr)[.:]?$/i.test(t.s)||t.s==='='||t.s===':');
+    for(let a=0;a<B.length&&!u;a++){const t=B[a];if(!t.n||used.has(t)||t.n.k==='g'||t.n.k==='p')continue;let b=a+1;const uw=B[b]&&!isX(B[b])&&(UNITW.test(B[b].s)||/^[A-Za-z]{2,7}\.?$/.test(B[b].s)&&isX(B[b+1])&&(a===0||used.size===a));if(uw)b++;const x=isX(B[b]);if(x)b++;let at=false;while(skip(B[b])){at=at||isAt(B[b]);b++}
+      const m=B[b];if((x||at||uw||b===a+1)&&m&&m.n&&(money(m)||m.n.k==='i'&&m.n.v>=50&&(x||at||P&&t.n.v*m.n.v===P.n.v))&&t.n.v>0&&(x||at||P&&Math.abs(t.n.v*m.n.v-P.n.v)<=1||a>0&&b===B.length-1&&t.n.v<100)){q=t.n.v;u=m.n.v;ut=m;for(let c=a;c<=b;c++)used.add(B[c]);if(t.n.k==='d')dec=q%1!==0}}
+    if(!u)for(let a=0;a<B.length-1;a++)if(money(B[a])&&isX(B[a+1])&&B[a+2]&&B[a+2].n&&B[a+2].n.k!=='g'){u=B[a].n.v;ut=B[a];q=B[a+2].n.v;for(let c=a;c<a+3;c++)used.add(B[c]);break}
+    if(!q)for(let a=0;a<B.length;a++){const t=B[a];if(t.n&&t.n.k==='i'&&t.n.v>0&&(isX(B[a+1])||isX(B[a-1]))){q=t.n.v;used.add(t);used.add(isX(B[a+1])?B[a+1]:B[a-1]);break}}
+    if(!q&&B[0]&&B[0].n&&B[0].n.k==='i'&&B[0].n.v>0&&B[0].n.v<200&&(B.length>1||!pend.length||P)&&!/[.)]$/.test(B[0].s)){q=B[0].n.v;used.add(B[0])}
+    else if(!q&&B[0]&&/^\d{1,2}[.)]$/.test(B[0].s))used.add(B[0]);
+    if(!q&&P&&B.length>1){const t=B[B.length-1],v=B[B.length-2];if(t.n&&t.n.k==='i'&&t.n.v>0&&t.n.v<100&&t.x0-v.x1>r.h*.75&&!t.s.match(/^0/)){q=t.n.v;used.add(t)}}
+    if(!u&&P){const t=B.filter(t=>!used.has(t)&&money(t)).pop();if(t&&B.indexOf(t)>=B.length-2){u=t.n.v;ut=t;used.add(t);if(!q&&u&&P.n.v%u===0)q=P.n.v/u}}
+    const NT=B.filter(t=>!used.has(t)&&!/^(rp|idr)[.:]?$/i.test(t.s)&&!/^[=:@#*xX×|]$/.test(t.s)),raw=NT.map(t=>t.s).join(' '),core=NT.filter(t=>!UNITW.test(t.s)).map(t=>t.s).join(''),nl=(core.match(/[A-Za-z]/g)||[]).length,named=nl>=3||nl>=2&&core.length<=4&&!pend.length;
+    r.nm=raw.replace(/^[#*+>\-\s]+/,'');
+    if(!P){if(zero||!named){if(zero)pend=[];continue}if(r.p>.45){if(pend.length&&r.y-pend[pend.length-1].y>pitch*2.6)pend=[];pend.push(r)}continue}
+    let nm=named?r.nm:'',r0=r.i;const near=pend.length&&r.y-pend[pend.length-1].y<pitch*2.6;
+    if(!named){if(near){nm=pendName();if(nm)r0=pendAt;if(/[A-Za-z]/.test(raw)&&core&&!/^\W*$/.test(core)&&core.length>1){const l=pend[pend.length-1];nm+=(wrapL&&l.s.length===wrapL&&/^[a-z]/.test(raw)?'':' ')+r.nm}}}
+    else if(near&&!(lead&&q)){const l=pend[pend.length-1];if(wrapL&&l.s.length===wrapL)nm=l.nm+(/^[a-z]/.test(nm)?'':' ')+nm;else if(/^[a-z]/.test(nm)&&!/^[>*+\-(~]/.test(l.s))nm=l.nm+' '+nm}
+    const neg=P.n.neg;pend=[];
+    if(neg&&items.length){ch.push({k:'disc',t:P,v:P.n.v,neg,r,after:false,s:C});continue}
+    if(grouped&&P.n.k==='p'&&!pair&&!P.s.match(/^\d{4,6}$/)?.[0]||grouped&&P.n.k==='p'&&!pair&&(!zone&&!items.length))continue;
+    if(P.n.v<50||P.n.v>5e7||P.n.k==='p'&&P.n.v>9999&&!u&&/\d{5,}/.test(P.s)&&nl<3&&!nm)continue;
+    const it={name:cleanName(nm),q:q||1,q0:q,u,ut,l:P.n.v,t:P,dec,r0,xu:!u&&q>1&&B.length>1&&!!used.size&&(isX(B[B.length-1])||isAt(B[B.length-1])||skip(B[B.length-1])&&isX(B[B.length-2])),r,cf:Math.min(P.p,r.p),x:!nm};
+    if(!pr){if(u&&!P)continue;(u||q&&nm?opt:[]).push(it);if(!items.length&&!zone&&nm&&q)continue;continue}
+    if(!zone&&!items.length&&!q&&!u&&(P.n.k==='p'||P.p<.5)&&!nm)continue;
     items.push(it)}
-  if(total&&subtotal&&total<subtotal-(discSum||discount)-99)total=0;
-  /* the printed subtotal is the check: when the items miss it by one misread digit (78.000 read as 18.000), put it right */
-  if(subtotal&&items.length){const sum=()=>items.reduce((a,i)=>a+(i.line_total!=null?i.line_total:(i.unit_price||0)*i.qty),0),diff=subtotal-sum();
-    if(diff){const CONF={'0':'68','1':'74','2':'7','3':'8','4':'19','5':'69','6':'058','7':'12','8':'036','9':'45'},hits=[];
-      items.forEach((it,k)=>{if(it.line_total==null||it.unit_price)return;const d=String(it.line_total);
-        for(let i=0;i<d.length;i++)for(const c of CONF[d[i]]||''){const v=+(d.slice(0,i)+c+d.slice(i+1));if(v-it.line_total===diff&&String(v).length===d.length)hits.push([k,v])}});
-      const ok=hits.length===1?hits:hits.filter(h=>items[h[0]].cf!=null).sort((a,b)=>items[a[0]].cf-items[b[0]].cf).filter((h,i,A)=>i===0&&(A.length<2||items[A[1][0]].cf-items[h[0]].cf>=3));
-      if(ok.length)items[ok[0][0]].line_total=ok[0][1]}}
-  items.forEach(i=>delete i.cf);
-  /* receipts round the grand total (241.285 printed as 241.300): keep that small step as its own line so the totals match */
-  if(total&&items.length){const sm=items.reduce((a,i)=>a+(i.line_total!=null?i.line_total:(i.unit_price||0)*i.qty),0),ct=sm-(discSum||discount)+service+tax+fees.reduce((a,f)=>a+f.amount,0),d=total-ct;
-    if(d&&Math.abs(d)<100&&sm)fees.push({name:$t('Pembulatan'),amount:d})}
-
-  return{place,date,items,subtotal,discount:discSum||discount,service,tax,fees,total,paid,change}}
-function scanPreview(r,ocrUsed){
-  const sub=r.items.reduce((a,i)=>a+i.qty*i.price,0),ct=sub-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
-  const ex=[['Subtotal',sub],[$t('Diskon'),-r.discount],['Service',r.service],[$t('Pajak'),r.tax],...r.fees.map(f=>[f.name,f.amount])].filter(([,v])=>v);
-  const subMiss=r.subtotal&&r.subtotal!==sub,totMiss=r.total&&Math.abs(r.total-ct)>=1;
-  return `<div class="spv"><p><b style="font-weight:500">${esc(r.place||$t('Struk'))}</b><span style="color:var(--text-muted)">${r.date?', '+esc(dateTxt(r.date)):''}, ${$t('{n} item terbaca',{n:r.items.length})}${ocrUsed?$t(', dibaca di perangkat, cek lagi'):''}</span></p>
-  <div class="spl">${r.items.map(i=>`<div class="rl"><span>${i.qty} × ${esc(i.name||'Item')}</span><span>${fmt(i.qty*i.price)}</span></div>`).join('')}</div>
-  <div class="spl">${ex.map(([n,v])=>`<div class="rl"><span>${esc(n)}</span><span>${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`).join('')}<div class="rl t"><span>${$t('Total hitung')}</span><span>${fmt(ct)}</span></div>${r.total?`<div class="rl"><span>${$t('Total di struk')}</span><span>${fmt(r.total)}</span></div>`:''}</div>
-  ${subMiss?`<p class="err">${$t('Jumlah harga item beda {d} dari subtotal di struk ({s}). Cek item yang terlewat atau salah baca.',{d:rp(r.subtotal-sub),s:fmt(r.subtotal)})}</p>`:''}
-  ${totMiss&&!subMiss?`<p class="err">${$t('Selisih {d} dengan struk. Cek lagi angkanya setelah dipakai.',{d:rp(r.total-ct)})}</p>`:!totMiss&&r.total?`<p class="okm">${$t('Cocok dengan total di struk.')}</p>`:''}
-  <div class="mrow"><button class="btn primary" data-act="apply" data-v="replace">${$t('Pakai, ganti isi bill')}</button><button class="btn" data-act="apply" data-v="add">${$t('Tambahkan ke pesanan')}</button></div></div>`;
-}
+  /* place: the first real name at the top, or a clearly bigger one just under it */
+  const top=[];for(const r of Rw){if(top.length>=5||r.y>H*.45||items[0]&&r.i>=items[0].r0)break;if(/^[-=_.*\s]+$/.test(r.s)||r.p<.62)continue;const w=r.s.split(' '),g=w.filter(t=>/^[A-Za-z&'.\-]{2,}$/.test(t)),L=(r.s.match(/[A-Za-z]/g)||[]).length;if(META.test(r.s)&&!/^(pt|cv|toko|warung|rm)\b/i.test(r.s)||r.T.filter(t=>HEADC.test(t.s)).length>=2||L<4||g.length<w.length*.5||r.T.some(t=>money(t)&&/\d{4}/.test(t.s)))continue;top.push({s:r.s,h:r.h,pt:/^(pt|cv)\b/i.test(r.s)})}
+  if(top.length){let b=top.find(t=>!t.pt)||top[0];const b2=top.slice(0,4).filter(t=>!t.pt).sort((a,c)=>c.h-a.h)[0];if(b2&&b2.h>b.h*1.4)b=b2;place=cleanName(b.s)}
+  if(!/ind[oe]mare/i.test(place||'')&&Rw.some(r=>/ind[oeu]r?mar[eo][tl]\b/i.test(r.s)))place='Indomaret';
+  return solveBill({items,opt,ch,subs,tots,pays,changes,place:place||'',date})}
+function solveBill(d){const{items,opt,ch,subs,tots,pays,changes}=d;
+  /* readings each line can have */
+  const opts=(it,extra)=>{const O=[],put=(q,p,L,c,why)=>{if(L>0&&p>0&&!O.some(o=>o.L===L&&o.q===q&&o.c<=c))O.push({q,p,L,c,why})},line=(L,c,why)=>{if(it.q>1&&it.q%1===0&&L%it.q===0)put(it.q,L/it.q,L,c,why);else put(1,L,L,c+(it.q>1&&!it.dec?.2:0),why)};
+    const{q,u,l}=it,agree=u&&Math.abs(q*u-l)<=1;
+    if(it.dec||q%1!==0)put(1,l,l,0);else if(agree)put(q,u,l,0);else if(u){const kq=l/u;const whole=Number.isInteger(kq)&&kq>1&&kq<200;if(whole)put(kq,u,l,it.q0?.9:.3);line(l,it.q0?.3:.5);if(q%1===0)put(q,u,q*u,1,'u')}else if(it.xu&&q%1===0){put(q,l,q*l,0);line(l,.8)}else line(l,0);
+    if(!u&&!it.xu&&q>1&&q%1===0)put(q,l,q*l,.8,'u');
+    for(const a of altVals(it.t)){if(u&&!agree&&q%1===0&&q*u===a.v)put(q,u,a.v,.15,'d');else line(a.v,a.c+(agree?4:0),'d')}
+    if(u&&!agree&&it.ut&&q%1===0)for(const a of altVals(it.ut))if(a.v*q===l)put(q,a.v,l,.1,'d');
+    O.sort((a,b)=>a.c-b.c);O.push({drop:1,L:0,c:extra?0:it.sumup?1.2:it.x?2.5:it.cf<.6?4:7});if(extra)O.forEach(o=>{if(!o.drop)o.c+=2.5});return O};
+  {let a=0;items.forEach((it,i)=>{if(i&&it.l===a&&!(it.u&&it.q*it.u===it.l))it.sumup=1;a+=it.l})}
+  const I=[...items.map(it=>({it,O:opts(it)})),...opt.map(it=>({it,O:opts(it,true),ex:1}))].filter(x=>x.O.length>1);for(const x of I)x.d=x.ex?x.O[x.O.length-1]:x.O[0];
+  const X0=I.reduce((a,x)=>a+x.d.L,0);
+  /* one or two lines read differently, by how much they move the sum */
+  let S=[];I.forEach((x,i)=>x.O.forEach(o=>{if(o!==x.d&&o.L!==x.d.L)S.push({i,o,D:o.L-x.d.L,c:o.c-x.d.c})}));S.sort((a,b)=>a.c-b.c);S=S.slice(0,260);
+  const M=new Map([[0,{c:0,p:[],r:99}]]),add=(D,c,p)=>{const e=M.get(D);if(!e)M.set(D,{c,p,r:99});else if(c<e.c)M.set(D,{c,p,r:e.c});else if(c<e.r)e.r=c};
+  for(const a of S)add(a.D,a.c,[a]);for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){if(S[a].i===S[b].i)continue;const c=S[a].c+S[b].c+1;if(c>11)break;add(S[a].D+S[b].D,c,[S[a],S[b]])}
+  /* what the receipt may add up to */
+  const T=new Map(),tput=(v,c,src,alt)=>{if(v<=0)return;let e=T.get(v);if(!e)T.set(v,e={c,src:new Set()});e.c=Math.min(e.c,c);if(!alt)e.src.add(src)};
+  for(const t of tots){tput(t.v,t.c,'t');for(const a of altVals(t.t).slice(0,14))tput(a.v,a.c+t.c+1,'t',1)}
+  const P=pays.map(p=>[p.v,0]).concat(pays.flatMap(p=>altVals(p.t).slice(0,5).map(a=>[a.v,a.c+.5]))),Cg=changes.map(p=>[p.v,0]).concat(changes.flatMap(p=>altVals(p.t).slice(0,5).map(a=>[a.v,a.c+.5])));
+  const paidT=new Set();for(const[p,c]of P){const ch0=changes.some(x=>x.v);const over=tots.some(t=>p>t.v);if(!ch0&&!c&&!over)paidT.add(p);tput(p,c+(ch0?4:over?3:1),'p',c>0||ch0||over);for(const[g,e]of Cg)if(p>g&&g){tput(p-g,c+e+1,'c',c+e>0);if(!c&&!e)paidT.add(p-g)}}
+  for(const s of subs)tput(s.v,tots.length||paidT.size?5:1,'s',1);
+  /* two printed facts that agree are worth more than one; a total that the cash and change deny is worth less */
+  for(const[v,e]of T){if(e.src.size>1)e.c-=.9;if(paidT.size&&!paidT.has(v))e.c+=pays.length&&changes.some(x=>x.v)?1.6:.5}
+  const Cs=ch.map(c=>{const sg=c.k==='disc'||c.k==='info'?-1:c.k==='round'?(c.neg?-1:1):c.neg?-1:1,inc=!c.after&&c.k!=='info',w=c.k==='tax'?(/inc|termasuk|included/.test(c.r.low)?.2:1.5):c.k==='svc'?3.5:c.k==='disc'?1.2:c.k==='round'?1.2:2.2;return{c,sg,V:[[c.v,0],...(inc?altVals(c.t).slice(0,3).map(a=>[a.v,a.c+1.2]):[]),...(c.k==='round'&&!c.neg?[[-c.v,.6]]:[])],on:inc?0:c.k==='info'?2.4:3.2,off:inc?w:0}}).slice(0,11);
+  let best=null;const rec=(i,V,D,cost,pick)=>{if(best&&cost>=best.cost)return;if(i===Cs.length){for(const[tv,te]of T){const X=tv-V+D;if(X<=0)continue;let m=M.get(X-X0),c=cost+te.c,rd=0;if(!m||m.c>1){const e=X-X0;if(e&&Math.abs(e)<100&&tv%50===0&&(X0+V-D)%100!==0&&te.src.has('t')){m=M.get(0);rd=e;c+=.6}}if(!m)continue;c+=m.c;
+        if(subs.length){let sc=2.6;for(const s of subs){if(s.v===X||s.v===X-D||s.v===tv-V)sc=0;else for(const a of altVals(s.t).slice(0,8))if(a.v===X||a.v===X-D)sc=Math.min(sc,Math.min(2.4,a.c*.5))}c+=sc}
+        if(!best||c<best.cost-1e-9)best={cost:c,T:tv,X,m,rd,pick:pick.slice(),te}}return}
+    const e=Cs[i];pick.push(null);rec(i+1,V,D,cost+e.off,pick);pick.pop();for(const[v,vc]of e.V){pick.push(v);if(e.sg<0)rec(i+1,V,D+Math.abs(v),cost+e.on+vc,pick);else rec(i+1,V+(e.c.k==='round'&&e.c.neg?-v:v)*1,D,cost+e.on+vc,pick);pick.pop()}};
+  if(I.length&&T.size)rec(0,0,0,0,[]);
+  const round=best?best.rd:0;
+  const good=best&&best.cost<8.5,out={place:d.place,date:d.date,items:[],subtotal:0,discount:0,service:0,tax:0,fees:[],total:0,ok:!!good&&best.cost<4.5,ocr:true};
+  const pick=I.map(x=>x.d),why={};if(good)for(const p of best.m.p){pick[p.i]=p.o;why[p.i]=p.c}
+  const amb=good&&best.m.p.length&&best.m.r-best.m.c<1.2;
+  I.forEach((x,i)=>{const o=pick[i];if(o.drop)return;const it=x.it,chg=i in why&&o.why==='d';out.items.push({name:it.name||'Item',qty:o.q,price:o.p,row:it.r.i,row0:it.r0,look:!good&&(it.cf<.75||it.x||o.c>.4)||amb&&i in why||chg&&why[i]>2||!it.name})});
+  Cs.forEach((e,i)=>{const v=good?best.pick[i]:e.on===0?e.V[0][0]:null;if(v===null)return;const k=e.c.k,a=Math.abs(v);if(k==='disc'||k==='info')out.discount+=a;else if(k==='svc')out.service+=a;else if(k==='tax')out.tax+=a;else{const am=k==='round'?(v<0||e.c.neg?-a:a):a;if(am<0)out.discount+=a;else out.fees.push({name:k==='round'?$t('Pembulatan'):cleanName(e.c.r.T.filter(t=>t!==e.c.t&&!/^(rp|idr|[:=])[.:]?$/i.test(t.s)).map(t=>t.s).join(' '))||$t('Biaya lain'),amount:a})}});
+  if(round>0)out.fees.push({name:$t('Pembulatan'),amount:round});else if(round<0)out.discount-=round;
+  const bt=tots.slice().sort((a,b)=>a.c-b.c)[0];out.total=good?best.T:bt?bt.v:pays.length&&changes.length&&pays[0].v>changes[0].v?pays[0].v-changes[0].v:0;out.subtotal=good?0:subs.length?subs[0].v:0;out.cost=best?+best.cost.toFixed(2):null;
+  return out}
+/* On-device reading: once at normal size; if the sum does not come out, once more from a closer look, keeping the better of the two */
+async function readLocal(file,onProg){let a=null,A=null;const one=async(hi,f)=>{const s=await readRows(file,f,hi),r=parseRows(s);r.cv=s.cv;r.boxes=s.rows.map(x=>x.box);return r},
+    score=r=>(r.ok?0:20)+(r.cost??30)+r.items.filter(i=>i.look).length*.5+(r.items.length?0:60);
+  try{A=await one(false,p=>onProg(p*(a?1:.98),0))}catch(e){if(e&&e.message===$t('Foto tidak bisa dibuka di browser ini. Coba JPG atau PNG.'))throw e;console.warn('ocr',e&&e.message);const s=await tessRows(file,p=>onProg(p,1));const r=parseRows(s);r.cv=s.cv;r.boxes=s.rows.map(x=>x.box);return r}
+  if(A.ok&&A.items.length&&!A.items.some(i=>i.look))return A;
+  try{a=await one(true,p=>onProg(p,2))}catch(e){return A}
+  return score(a)<score(A)?a:A}
+/* ── Review of a scan ── every line can be corrected in place; doubtful lines come first with the strip of photo they were read from */
+const scSum=r=>r.items.reduce((a,i)=>a+i.sum,0),scCalc=r=>scSum(r)-r.discount+r.service+r.tax+r.fees.reduce((a,f)=>a+f.amount,0);
+function scReady(r){r.items.forEach(i=>{i.id=uid();i.sum=i.qty*i.price});return r}
+function scStrip(i){const X=SCAN&&SCAN.cv&&SCAN.boxes,z=X&&X[i.row];if(!z)return'';const b=X.slice(i.row0??i.row,i.row+1).reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[2]),Math.max(a[3],q[3])],z),m=(z[3]-z[1])*.2,x=Math.max(0,b[0]-m*2),y=Math.max(0,b[1]-m),w=Math.min(SCAN.cv.width-x,b[2]-b[0]+m*4),h=Math.min(SCAN.cv.height-y,b[3]-b[1]+m*2);if(w<4||h<4)return'';
+  const c=drawTo(SCAN.cv,1,1),k=Math.min(1,900/w);c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(SCAN.cv,x,y,w,h,0,0,c.width,c.height);return`<img class="sc-img" alt="${$t('Potongan foto baris ini')}" src="${c.toDataURL('image/jpeg',.8)}">`}
+const scRow=i=>`<div class="srow" data-srow="${i.id}"><input class="in" data-sf="qty" inputmode="numeric" value="${i.qty}" aria-label="${$t('Jumlah')}"><input class="in" data-sf="name" value="${esc(i.name)}" aria-label="${$t('Nama item')}"><input class="in" data-sf="sum" data-money inputmode="numeric" value="${i.sum?fmt(i.sum):''}" placeholder="0" aria-label="${$t('Harga baris')}">${i.look?`<button class="iconbtn" data-act="scOk" data-id="${i.id}" aria-label="${$t('Sudah benar')}">${ic('check')}</button>`:`<button class="iconbtn" data-act="scDel" data-id="${i.id}" aria-label="${$t('Hapus item')}">${ic('x')}</button>`}</div>`;
+function scState(){const r=SCAN,c=scCalc(r),d=r.total-c,n=r.items.filter(i=>i.look).length;
+  if(!r.total)return{k:'warn',h:$t('Total di struk tidak terbaca'),p:$t('Isi total yang tercetak di bawah untuk mencocokkan.')};
+  if(Math.abs(d)<1)return n?{k:'warn',h:$t('Total cocok, {n} baris perlu dilihat',{n}),p:$t('Bandingkan dengan potongan fotonya, lalu tekan centang.')}:{k:'ok',h:$t('Cocok dengan total di struk')};
+  return{k:'bad',h:d>0?$t('Kurang {d} dari total di struk',{d:rp(d)}):$t('Lebih {d} dari total di struk',{d:rp(-d)}),p:n?$t('Cek baris yang ditandai dulu.'):$t('Cek harga tiap baris, atau tambah item yang terlewat.')}}
+function scLive(){if(!SCAN)return;const s=scState(),b=$('#sc-st');if(b){b.className='sc-st '+s.k;b.innerHTML=ic(s.k==='ok'?'check':'alert')+`<div><b>${s.h}</b>${s.p?`<p>${s.p}</p>`:''}</div>`}const c=$('#sc-calc');if(c)c.textContent=fmt(scCalc(SCAN))}
+function scanPreview(r){SCAN=r;const bad=r.items.filter(i=>i.look),fine=r.items.filter(i=>!i.look),ex=(k,l,v)=>`<label class="sx"><span>${l}</span><input class="in" data-sx="${k}" data-money inputmode="numeric" value="${v?fmt(v):''}" placeholder="0"></label>`;
+  return`<div class="sc"><div class="sc-st" id="sc-st" role="status"></div>
+  <div class="sc-top"><label class="f"><span>${$t('Tempat')}</span><input data-sp="place" value="${esc(r.place||'')}"></label><label class="f"><span>${$t('Tanggal')}</span><input type="date" data-sp="date" value="${esc(r.date||'')}"></label></div>
+  ${bad.length?`<h4>${$t('Perlu dilihat')} <small>${bad.length}</small></h4><div class="sc-bad">${bad.map(i=>`<div class="sc-b">${scStrip(i)}${scRow(i)}</div>`).join('')}</div>`:''}
+  <h4>${bad.length?$t('Item lain'):$t('Item')} <small>${fine.length}</small></h4><div id="sc-fine">${fine.map(scRow).join('')}</div>
+  <button class="btn ghost sm" data-act="scAdd">${ic('plus')}${$t('Tambah item')}</button>
+  <div class="sc-ex">${ex('discount',$t('Diskon'),r.discount)}${ex('service',$t('Service'),r.service)}${ex('tax',$t('Pajak'),r.tax)}${r.fees.map((f,n)=>ex('fee'+n,esc(f.name),f.amount)).join('')}
+  <div class="sx t"><span>${$t('Total hitung')}</span><span id="sc-calc"></span></div>${ex('total',$t('Total di struk'),r.total)}</div>
+  <div class="mrow sc-go"><button class="btn primary" data-act="apply" data-v="replace">${$t('Pakai, ganti isi bill')}</button><button class="btn" data-act="apply" data-v="add">${$t('Tambahkan ke pesanan')}</button></div></div>`}
+function scDraw(){const o=$('#scan-out');if(!o||!SCAN)return;const m=$('#mbox'),y=m.scrollTop;o.innerHTML=scanPreview(SCAN);scLive();m.scrollTop=y}
+function scInput(t){const r=SCAN;if(!r)return;if(t.dataset.sp){r[t.dataset.sp]=t.value;return}
+  if(t.dataset.sx){const k=t.dataset.sx,v=money(t.value);if(k.startsWith('fee'))r.fees[+k.slice(3)].amount=v;else r[k]=v}
+  else{const i=r.items.find(x=>x.id===t.closest('[data-srow]').dataset.srow);if(!i)return;const f=t.dataset.sf;if(f==='name')i.name=t.value;else if(f==='qty')i.qty=Math.max(1,Math.round(money(t.value))||1);else i.sum=money(t.value)}
+  scLive()}
+/* touching any other line shows the piece of photo it came from */
+function scPeek(t){const w=t.closest('#sc-fine .srow'),old=$('#sc-fine .sc-img');if(!w){return}if(old){if(old.previousElementSibling===w)return;old.remove()}const i=SCAN&&SCAN.items.find(x=>x.id===w.dataset.srow);if(i)w.insertAdjacentHTML('afterend',scStrip(i))}
+function scAct(a,b){const r=SCAN;if(!r)return;const i=r.items.find(x=>x.id===b.dataset.id);
+  if(a==='scAdd'){const n={id:uid(),name:'',qty:1,price:0,sum:0};r.items.push(n);scDraw();const e=$(`[data-srow="${n.id}"] [data-sf=name]`);if(e)e.focus();return}
+  if(!i)return;if(a==='scOk'){i.look=false;play('latch',{volume:.45})}else r.items.splice(r.items.indexOf(i),1);scDraw()}
 function applyScan(mode){const r=SCAN;if(!r)return;pushUndo();
-  const all=Object.fromEntries(S.people.map(p=>[p.id,1])),items=r.items.map(i=>({id:uid(),name:i.name,qty:i.qty,price:i.price,split:{...all},porsi:false}));
+  const all=Object.fromEntries(S.people.map(p=>[p.id,1])),items=r.items.filter(i=>i.sum>0).map(i=>{const even=i.sum%i.qty===0;return{id:uid(),name:(i.name||'Item')+(even?'':` (${i.qty}×)`),qty:even?i.qty:1,price:even?i.sum/i.qty:i.sum,split:{...all},porsi:false}});
   if(mode==='replace'){S.items=items;if(r.place)S.place=r.place;if(r.date)S.date=r.date;
     S.disc=r.discount?{mode:'rp',val:r.discount,cap:0}:{mode:'pct',val:0,cap:0};S.svc=r.service?{mode:'rp',val:r.service}:{mode:'pct',val:0};
-    S.tax={mode:r.tax?'rp':'pct',val:r.tax||0,after:S.tax.after};S.fees=r.fees.map(f=>({id:uid(),name:f.name,amount:f.amount,mode:'rata'}));S.check=r.total||0}
+    S.tax={mode:r.tax?'rp':'pct',val:r.tax||0,after:S.tax.after};S.fees=r.fees.filter(f=>f.amount).map(f=>({id:uid(),name:f.name,amount:f.amount,mode:'rata'}));S.check=r.total||0}
   else S.items.push(...items);
   SCAN=null;closeModal();renderAll();changed();play('plop');toast($t('{n} item masuk dari struk',{n:items.length}),{undo:true,kind:'success',body:$t('Tandai siapa makan apa')});
 }
@@ -1418,6 +1650,7 @@ async function initCaps(){
 
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.matches||!t.matches('input,select'))return;const id=t.dataset.id;
+  if(t.dataset.sf||t.dataset.sx||t.dataset.sp){scInput(t);return}
   if(t.id==='f-title')S.title=t.value;else if(t.id==='f-place')S.place=t.value;else if(t.id==='f-date')S.date=t.value;
   else if(t.dataset.pn){const p=S.people.find(x=>x.id===t.dataset.pn);if(!p)return;p.name=t.value;t.size=Math.max(3,Math.min(16,t.value.length+1));t.previousElementSibling.textContent=ini(t.value);renderItems();renderPay()}
   else if(t.dataset.f){const it=S.items.find(x=>x.id===id);if(!it)return;const f=t.dataset.f;
@@ -1435,7 +1668,7 @@ document.addEventListener('input',e=>{
   else return;
   changed();
 });
-document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[data-money]'))setTimeout(()=>{try{t.select()}catch(err){}},0)});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.sf)scPeek(t);if(t.matches&&t.matches('input[data-money]'))setTimeout(()=>{try{t.select()}catch(err){}},0)});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('input[data-money]')){const n=money(t.value);t.value=n?fmt(n):''}});
 document.addEventListener('change',e=>{if(e.target.id==='scan-file'&&e.target.files&&e.target.files[0])doScan(e.target.files[0])});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('hot')}});
@@ -1499,6 +1732,7 @@ document.addEventListener('click',e=>{
     case 'undo':undo();break;
     case 'close':closeModal();break;
     case 'apply':applyScan(b.dataset.v);break;
+    case 'scOk':case 'scDel':case 'scAdd':scAct(a,b);break;
     case 'keySave':keySave();break;
     case 'keyDel':keyDel();break;
     case 'toR':$('#struk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break;

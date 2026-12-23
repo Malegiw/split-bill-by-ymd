@@ -73,7 +73,7 @@ SOFTWARE.
 Photo scanning without an API key loads, from the jsDelivr npm CDN at scan time and not bundled here:
 
 - onnxruntime-web (MIT, Microsoft)
-- `@gutenye/ocr-models` (MIT), which packages the PP-OCRv4 text detection and recognition models of PaddleOCR (Apache-2.0, PaddlePaddle authors)
+- `@nota-kit/models` 0.1.0 (Apache-2.0, Copyright 2026 Muhammad Luthfi Khusyasy, github.com/Khusyasy/nota-kit): `det.onnx` and `rec.onnx`, PP-OCRv6 small from PaddleOCR (Apache-2.0, PaddlePaddle authors), the recogniser tuned on Indonesian receipts. The files are used unchanged and checked by SHA-256. Its notice says `rec.onnx` carries a hidden watermark that identifies it. The way images are prepared for the two models follows nota-kit's own reader.
 - tesseract.js (Apache-2.0), as the fallback reader
 
 ## Design rules read from

@@ -15,5 +15,7 @@ Pemilik repo (Yan, akun GitHub `Malegiw`) ingin setiap perubahan app langsung di
 - Hitungan: total semua orang ditambah bagian yang belum dibagi harus sama dengan total struk. Uji dengan data contoh (total Rp 355.345).
 - Catatan lisensi MIT Bencho di akhir script `index.html` dan di `THIRD_PARTY.md` tidak boleh hilang.
 - Desain mengikuti aturan Arc: berat huruf 400 dan 500, tanpa huruf kapital semua, tanpa em dash, tanpa gradasi dekoratif atau glow. Palet: raven black (tinta: tombol gelap, pil terpilih, slab total; di mode gelap jadi powder blue), powder blue (latar, tint, hover, fokus, pilihan), poppy red (`--accent`, hanya aksi utama dan progress). Warna orang tetap sebagai data.
-- Scan struk dan riwayat di akun hanya jalan di artifact Claude; di Pages harus tetap berfungsi tanpa keduanya.
+- Scan dengan AI langganan Claude dan riwayat di akun hanya jalan di artifact Claude; di Pages scan harus tetap akurat tanpa kunci API (blok "On-device receipt reader" dan "Rows to bill" di `index.html`).
+- Kalau blok scan diubah: `node scripts/check.mjs` ikut menguji parser dengan `scripts/scan-rows.json` (hasil baca struk buatan). Uji juga dengan foto struk asli sebelum commit. Foto struk asli milik siapa pun tidak boleh masuk repo ini karena repo publik.
+- Hasil scan yang tidak cocok dengan total di struk harus dikatakan apa adanya, tidak boleh tampil sebagai cocok.
 - App dua bahasa (ID dan EN). Teks bahasa Indonesia adalah kunci: setiap teks baru yang tampil ke user dibungkus `$t('...')` (atau `data-i18n` di HTML) dan terjemahannya ditambahkan ke objek `EN`. Angka dan tanggal mengikuti bahasa (id-ID atau en-US/en-GB).
